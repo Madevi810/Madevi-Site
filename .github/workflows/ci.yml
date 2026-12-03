@@ -59,18 +59,21 @@ jobs:
           docker pull caddy:2.10-alpine
           node scripts/test-docker-rollback.mjs
       - run: npm audit --omit=dev --audit-level=high
-      - name: Build and check restricted runtime
-        run: |
-          docker build -t madevi-security-ci:local .
-          bash scripts/test-runtime-container.sh madevi-security-ci:local
-      - name: Inspect runtime image for fixable high and critical vulnerabilities
+      - name: Build, test and scan the same restricted runtime image
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/madevi-trivy"
           trap 'rm -f "$RUNNER_TEMP/madevi-trivy/image.tar"' EXIT
-          docker save -o "$RUNNER_TEMP/madevi-trivy/image.tar" madevi-security-ci:local
+          docker build --pull --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt \
+            --iidfile "$RUNNER_TEMP/madevi-trivy/image.id" .
+          image_id=$(cat "$RUNNER_TEMP/madevi-trivy/image.id")
+          printf 'Runtime image %s at commit %s, run %s\n' "$image_id" "$GITHUB_SHA" "$GITHUB_RUN_ID"
+          bash scripts/test-runtime-container.sh "$image_id"
+          docker save -o "$RUNNER_TEMP/madevi-trivy/image.tar" "$image_id"
           docker run --rm \
             --mount "type=bind,src=$RUNNER_TEMP/madevi-trivy/image.tar,dst=/scan/image.tar,readonly" \
+            --mount type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/trivy-ca.pem,readonly \
+            -e SSL_CERT_FILE=/run/trivy-ca.pem \
             aquasec/trivy:0.69.3@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c image \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 --db-repository public.ecr.aws/aquasecurity/trivy-db:2 \
             --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress --table-mode detailed

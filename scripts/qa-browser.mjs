@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { hashPassword } from 'better-auth/crypto';
 
 // Uses only the disposable integration database, never a real user's account.
-export async function verifyRegressionJourneys({browser,origin,env,db,currentTotp}) {
+export async function verifyRegressionJourneys({browser,origin,env,db,nextTestTotp}) {
   const password=` ${env.DEMO_PASSWORD} `;
   await db.exec(`UPDATE account SET password='${await hashPassword(password)}' WHERE "userId"=(SELECT id FROM "user" WHERE username='madevi-user')`);
   const context=await browser.newContext({viewport:{width:768,height:1024}});
@@ -68,7 +68,7 @@ export async function verifyRegressionJourneys({browser,origin,env,db,currentTot
     await page.locator('input[name="identity"]').fill('Madevi-Admin');
     await page.locator('input[name="password"]').fill(env.DEMO_PASSWORD);
     await page.getByRole('button',{name:'Masuk',exact:true}).click();
-    await page.locator('input[name="code"]').fill(currentTotp());
+    await page.locator('input[name="code"]').fill(await nextTestTotp());
     await page.getByRole('button',{name:'Verifikasi',exact:true}).click();
     await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor();
     for(const [label,panel,heading] of [['Pengguna','users','Pengguna'],['Ruang Madevi','content','Buat draf'],['Laporan & Dukungan','reports','Laporan Masalah'],['Notifikasi & Pesan','notifications','Notifikasi & Pesan'],['Database & Pemulihan','system','Database & Pemulihan']]) {
@@ -152,15 +152,16 @@ export async function verifyRegistrationPhoto({ browser, origin, env, mail, imag
   } finally { await context.close(); }
 }
 
+export function sessionCookies(value,origin) {
+  return value.split("; ").filter(part=>part.includes("=")).map(token=>{
+    const [name,...rest]=token.split("=");return {name,value:rest.join("="),url:origin};
+  });
+}
+
 export async function verifyAdminWorkflowUI({browser,origin,adminCookie,userCookie}) {
   const owner=await browser.newContext({viewport:{width:390,height:844}});
   const member=await browser.newContext({viewport:{width:1440,height:900}});
-  function cookies(value) {
-    return value.split("; ").filter(part=>part.includes("=")).map(token=>{
-      const [name,...rest]=token.split("=");return {name,value:rest.join("="),url:origin};
-    });
-  }
-  await owner.addCookies(cookies(adminCookie));await member.addCookies(cookies(userCookie));
+  await owner.addCookies(sessionCookies(adminCookie,origin));await member.addCookies(sessionCookies(userCookie,origin));
   const page=await owner.newPage(),user=await member.newPage();
   async function panel(value) {await page.goto(`${origin}/admin?panel=${value}`);}
   try {

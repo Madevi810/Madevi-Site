@@ -23,13 +23,21 @@ Pada **Keamanan Admin**, gunakan **Kelola sesi masuk** untuk meninjau dan mencab
 
 ## Terbitkan dan pulihkan konten
 
+Untuk artikel terstruktur, buka **Ruang Madevi → Explore & Learn**. Pilih **Artikel Explore**, isi ringkasan, kategori, penjelasan konsep, fungsi, contoh dan rujukan. Penghitung kata menampilkan panjang isi yang dipakai saat pengajuan. Isi minimal 700 kata dan tiga rujukan HTTPS yang berbeda. Draf singkat dapat disimpan dan dilengkapi dari **Ubah**. Tinjau isi dan tautan melalui **Revisi dan pratinjau**. [Naskah dan langkah uji pilot](explore-fotosintesis.md)
+
+Untuk materi paragraf yang sudah ada, pilih format **Teks umum** di Explore dan ikuti prosedur yang sama.
+
 1. Buka **Ruang Madevi**, lalu pilih ruang. Gunakan jenis yang telah disepakati untuk artikel teks, misalnya `article`. Gunakan slug seperti `panduan-contoh`, yaitu bagian alamat yang unik dalam ruang. Slug dipertahankan untuk menjaga alamat. Buat salinan dengan slug baru untuk menerbitkan versi berbeda.
 2. Isi judul, isi teks dengan satu baris kosong antarparagraf, kategori, tag, ringkasan, dan rujukan. Kategori dan tag adalah nilai editorial yang dapat difilter dari daftar atau halaman publik. Rujukan memakai format `Dokumentasi | https://example.invalid/panduan`.
 3. Untuk lampiran, unggah dahulu sebagai **Publik saat revisi terkait diterbitkan**. Masukkan ID satu per baris. Berkas hanya dapat dibuka publik saat terhubung dengan revisi yang benar-benar terbit. File yang masih dipakai oleh revisi lama atau pesan dilindungi dari penghapusan.
 4. Simpan draf, buka **Revisi dan pratinjau** lalu periksa isi. Gunakan **Ajukan**, **Setujui** dan **Terbitkan** sesuai urutan. Buka ruang publik dan tautan baca di jendela privat. Untuk menurunkan materi, pilih **Arsipkan**. Dari arsip, **Hapus** memindahkan ke tempat sampah. Lihat kembali melalui filter status.
 5. Untuk memulihkan revisi, pilih revisi lama dan **Pulihkan sebagai draf**. Tinjau draf sebelum menerbitkan. Revisi publik tetap tampil selama versi baru masih berupa draf. Jika muncul konflik, muat ulang lalu bandingkan perubahannya sebelum menyimpan lagi.
 
-Editor ini menangani konten dan metadata bersama. Kurikulum, ujian, transaksi, katalog, pemesanan, dan fitur sosial membutuhkan rancangan serta model data masing-masing ruang.
+Untuk Tutorial, pilih **Tutorial terstruktur**. Lengkapi kategori, kesulitan, alat, urutan langkah, waktu, peringatan sebelum langkah terkait, solusi, verifikasi, dan tiga rujukan HTTPS. Gunakan **Naikkan langkah** untuk memperbaiki urutan. Pemilik memeriksa sumber dan K3 sebelum menyetujui materi kesehatan, kelistrikan, dan keselamatan.
+
+Untuk School, pilih **Bab dengan kuis**. Isi jenjang, kelas, semester, mata pelajaran, versi materi, empat bagian modul, rujukan dan lima soal. Tandai kunci serta isi pembahasan tiap soal. Panel pemilik dapat melihat kunci di riwayat. Pembaca menerima pembahasan dari server setelah menjawab.
+
+Saat pilot Line lokal berjalan, laporan muncul di **Laporan & Dukungan** dengan nama pengguna Line yang dilaporkan. Publikasi editorial Line tetap diblokir. [Pilot dan kriteria per ruang](pilot-ruang.md)
 
 ## Batasi akun dan tangani laporan
 
@@ -61,3 +69,11 @@ Jika data gagal dimuat, periksa sesi dan `npm run check:ready`. Periksa `/api/he
 
 
 Atur **Ketersediaan admin** pada menu Asisten & Respons Otomatis. Pilih mode manual atau jadwal, tentukan zona waktu seperti `Asia/Jakarta`, lalu gunakan tombol **Tambah rentang** untuk hari dan jam. Gunakan **Akhir hari** untuk pukul 24.00. Jadwal lintas tengah malam memakai dua rentang. Balasan otomatis hanya dapat ditempel pada pembuka percakapan sesuai aturan dan mode yang disimpan. Buka riwayat dengan halaman pesan lama; pembuka dan jawaban otomatis ditampilkan sesuai urutan. Catatan internal tetap dibatasi pada pengelola.
+
+## Pesanan jasa
+
+Pada pilot lokal, buka **Pesanan jasa**, pilih pesanan, lalu baca brief sebelum memulai analisis. Simpan penawaran. Setelah pemesan menyetujui lingkup dan harga, mulai pengerjaan dan kirim gambar draf. Serahkan hasil akhir sesudah draf disetujui. Panel menampilkan riwayat dan meminta konfirmasi untuk mencabut akses berkas. [Alur pilot Services](pilot-services.md)
+
+## Katalog Madevi Shop
+
+Buka **Ruang Madevi → Madevi Shop → Produk afiliasi**. Isi nama, slug, kategori, toko, deskripsi dan tautan produk. Pilih foto dari komputer atau pustaka, isi keterangan dan sumber foto, lalu konfirmasi izin publikasinya. Foto baru diunggah ketika draf disimpan. Terbitkan setelah meninjau detail. Produk dapat diarsipkan segera jika perlu diturunkan. [Langkah lengkap dan kriteria katalog](pilot-shop.md)

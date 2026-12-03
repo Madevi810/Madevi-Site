@@ -9,6 +9,9 @@ export async function checkDatabaseReadiness(pool: Pool): Promise<"ready" | "sch
     );
     if (result.rows[0]?.versions !== migrationVersions.length || !result.rows[0].adminIndex) return "schema_pending";
     await pool.query('SELECT "madeviMfa" FROM "session" LIMIT 0');
+    await pool.query("SELECT expires_at FROM madevi_totp_consumptions LIMIT 0");
+    await pool.query("SELECT best_score,attempts FROM madevi_school_progress LIMIT 0");
+    await pool.query("SELECT version FROM madevi_service_orders LIMIT 0");
     return "ready";
   } catch (error) {
     const code = (error as { code?: string })?.code;

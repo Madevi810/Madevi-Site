@@ -2,6 +2,21 @@
 
 Nomor rilis Madevi terdiri dari empat bagian. Angka terakhir naik satu tingkat pada tiap rilis sesuai keputusan proyek. Manifest npm memakai representasi valid seperti `0.0.0-19`. Pilihan pembaruan utama di README mengikuti dampak, tanpa semantik tambahan pada angka versi.
 
+## Belum dirilis
+
+- Verifikasi indeks Debian melalui HTTPS tepercaya dan hentikan build jika indeks gagal diambil. Uji dan pindai image runtime yang sama serta keluarkan perintah seed demo dari manifest runtime.
+- Catat konsumsi TOTP secara atomik di PostgreSQL sebelum aktivasi faktor atau penerbitan sesi. Jalankan migrasi `008_totp_consumption` dan terapkan ulang hak role runtime sebelum memperbarui aplikasi.
+- Laporkan kegagalan penyimpanan konten sebagai 503 berkorelasi dan pertahankan rollback draf, revisi, lampiran serta publikasi.
+- Tambahkan format artikel Explore dengan kategori stabil, tiga bagian isi, pratinjau revisi, gerbang 700 kata dan rujukan. Naskah pilot fotosintesis memakai alur admin, publikasi dan pencarian PostgreSQL yang sudah ada.
+- Tambahkan tutorial terstruktur dengan alat dan langkah ber-ID stabil, peringatan K3, filter kesulitan, serta ceklis lokal per revisi.
+- Sediakan konverter panjang yang menghitung di browser, menampilkan faktor dan rumus, serta membulatkan hasil hingga enam desimal.
+- Tambahkan bab School dengan editor soal dan penilaian di server. Nilai terbaik dan jumlah percobaan tersimpan per akun dan revisi melalui migrasi `009_school_progress`.
+- Pertahankan Line tertutup bagi publik. Migrasi `010_line_pilot` menyiapkan profil, hubungan dan pelaporan untuk anggota uji sintetis di PostgreSQL loopback. Terapkan ulang hak runtime setelah migrasi.
+
+- Tambahkan pilot Madevi Services untuk identitas visual. Pemesan menyetujui penawaran dan draf sebelum menerima hasil privat. Migrasi `011_service_orders` mencatat riwayat dan akses berkas. Pilot hanya berjalan pada development loopback dengan database uji.
+
+- Siapkan katalog Madevi Shop dengan editor produk afiliasi, unggahan satu foto publik, status tautan, dan harga indikatif berdasarkan tanggal pemeriksaan. Katalog menampilkan keadaan kosong sampai produk diterbitkan.
+
 ## v0.0.0.23 — penguatan keamanan, kesiapan dan pemulihan
 
 - Kirim alarm pulih pada pemeriksaan sehat berikutnya setelah SMTP menerima alarm gangguan. Pertahankan jeda untuk percobaan ulang dan penerimaan yang belum pasti.

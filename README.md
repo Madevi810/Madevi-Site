@@ -14,9 +14,9 @@ Madevi adalah platform web edukasi dan layanan digital. Pengunjung dapat menemuk
 
 Kepemilikan proyek saat ini berada pada satu pemilik dengan satu admin pengendali. Akun pengguna mengikuti pendaftaran website. Panduan [aktivasi default](docs/aktivasi-default.md) adalah titik mulai saat ingin menyiapkan layanan.
 
-Explore & Learn dan Tutorial & Problem Solve menjadi prioritas pengembangan konten. Ketujuh halaman ruang menampilkan konten terbit dengan pencarian, filter dan halaman lanjutan. Konten asli dan taksonomi final masih menunggu penyusunan. Panel admin dengan MFA mengelola draf, revisi, publikasi, pustaka berkas, halaman informasi, akun, notifikasi dan laporan. Admin dapat mengajukan backup, restore dan rollback profil yang diproses worker host. Dashboard membaca data aplikasi, metrik dan riwayat pekerjaan. [Panduan panel admin](docs/admin.md)
+Explore & Learn dan Tutorial & Problem Solve menjadi prioritas pengembangan konten. Halaman ruang dan pencarian menampilkan revisi terbit, dengan filter dan paginasi. Pilot Explore **Apa Itu Fotosintesis?**, Tutorial **Cadangkan Folder Latihan ke Drive Eksternal**, dan School **Pecahan Biasa** memakai editor dan riwayat bersama. Tutorial menyediakan ceklis per revisi, School menilai kuis di server, dan Tools menyediakan konverter panjang di browser. Line tetap tertutup untuk publik dengan pilot lokal untuk akun sintetis yang terdaftar. [Pilot Explore](docs/explore-fotosintesis.md), [pilot Tutorial, Tools, School, dan Line](docs/pilot-ruang.md)
 
-Pendaftaran, verifikasi, perubahan email, dan pemulihan kata sandi memerlukan SMTP. Google OAuth memiliki konfigurasi opsional dan masih memerlukan uji penyedia. Halaman kebijakan dan bantuan dikelola dari admin dan masih perlu diisi. Fitur simpan dan tautan sosial masih menunggu pengembangan. Modul khusus lima ruang lainnya masih direncanakan. Status proyek adalah **pengembangan lokal, belum siap menerima pengguna nyata**.
+Panel admin dengan MFA mengelola konten, pustaka, halaman informasi, akun, notifikasi dan laporan. Admin dapat mengajukan backup, restore dan rollback untuk worker host. Services menyediakan pilot lokal pemesanan identitas visual dan logo. Paket publik Services menunggu pilihan Ade. Halaman Madevi Shop dan editor katalog tersedia. Produk pertama menunggu tautan afiliasi serta materi yang boleh dipakai. [Panduan katalog](docs/pilot-shop.md) Pendaftaran, verifikasi, perubahan email, dan pemulihan kata sandi memerlukan SMTP. Google OAuth bersifat opsional. Halaman kebijakan dan bantuan masih perlu diisi. Status proyek adalah **pengembangan lokal, belum dibuka untuk pengguna nyata**. [Panduan panel admin](docs/admin.md)
 
 ## Cuplikan aplikasi lokal
 
@@ -47,6 +47,22 @@ Cuplikan diambil dari Madevi V0.0.0.23 yang dijalankan secara lokal dengan data 
 </table>
 
 <a href="docs/screenshots/admin-pemulihan.png"><img src="docs/screenshots/admin-pemulihan.png" alt="Panel Database dan Pemulihan Madevi dengan kesiapan worker dan formulir permintaan operasi" width="380"></a>
+
+Cuplikan pilot Explore berasal dari aplikasi lokal dengan artikel yang diterbitkan pada PostgreSQL uji.
+
+<table>
+  <tr>
+    <td><a href="docs/screenshots/explore-desktop.png"><img src="docs/screenshots/explore-desktop.png" alt="Halaman baca artikel fotosintesis di desktop" width="360"></a></td>
+    <td><a href="docs/screenshots/explore-ponsel.png"><img src="docs/screenshots/explore-ponsel.png" alt="Halaman baca artikel fotosintesis di ponsel" width="165"></a></td>
+    <td><a href="docs/screenshots/explore-editor.png"><img src="docs/screenshots/explore-editor.png" alt="Editor admin dengan judul, jumlah kata dan isi artikel Explore" width="360"></a></td>
+  </tr>
+</table>
+
+Cuplikan ruang lain dari aplikasi uji lokal tersedia untuk [ceklis Tutorial](docs/screenshots/tutorial-ceklis.png), [konverter panjang](docs/screenshots/konverter-panjang.png), [hasil kuis School](docs/screenshots/school-hasil-kuis.png), [Line tertutup](docs/screenshots/line-tertutup.png), dan [Line untuk anggota uji](docs/screenshots/line-pilot.png).
+
+Cuplikan Madevi Services memakai pesanan dan harga sintetis. [Panel pemilik](docs/screenshots/services-panel.png), [serah terima pemesan](docs/screenshots/services-serah-terima.png)
+
+Cuplikan Madevi Shop memperlihatkan [katalog kosong](docs/screenshots/shop-katalog-kosong.png) dan [editor produk di panel pemilik](docs/screenshots/shop-editor.png).
 
 ## Stack dan struktur
 

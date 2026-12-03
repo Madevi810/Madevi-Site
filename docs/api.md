@@ -19,6 +19,29 @@ Bila koneksi putus atau server menjawab 503 saat menulis, periksa dahulu status 
 
 JSON standar dibaca hingga 32 KB. Unggahan memakai batas di bawah. Kegagalan server dicatat dengan route statis, metode, waktu dan ID. Worker menulis hasil serta ID pekerjaan ke journal host. Log dan ID harus digunakan bersama audit untuk penelusuran. [Pencatatan operasi](operasional.md)
 
+Penulisan konten mengembalikan 400 untuk input tidak valid, 409 untuk slug yang sudah dipakai atau revisi usang, dan 503 bila penyimpanan gagal. Konten, revisi, hubungan lampiran, status terbit dan audit terkait mengikuti transaksi yang sama.
+
+### Artikel Explore
+
+Gunakan `space: "explore"`, `type: "explore_article"`, dan `body` dengan bentuk berikut. Jalur create, detail, revisi dan status memakai route admin yang sama.
+
+```json
+{
+  "format": "explore.v1",
+  "concept": ["Paragraf penjelasan konsep."],
+  "purpose": ["Paragraf fungsi dan peran."],
+  "examples": ["Paragraf contoh." ]
+}
+```
+
+Setiap bagian memuat hingga 24 paragraf dengan maksimal 4.000 karakter per paragraf. Batas body JSON 20.000 karakter dan permintaan 32 KB tetap berlaku. Simpan draf singkat dengan bagian kosong bila diperlukan. Pengajuan dan penerbitan memberi 422 bila isi tiga bagian belum mencapai 700 kata atau ringkasan, kategori, dan minimal tiga URL rujukan HTTPS berbeda belum terpenuhi. `metadata.category` memakai kode stabil seperti `biologis`. Filter publik menerima kode tersebut melalui `category`. Jenis `article` tetap menggunakan format teks umum. [Contoh masukan lengkap](../database/seeds/explore-fotosintesis.json)
+
+### Tutorial dan School
+
+Tutorial memakai `space: "tutorial"`, `type: "structured_tutorial"`, dan `body.format: "tutorial.v1"`. Isi inti terdiri dari `symptoms`, `tools`, `steps`, `solutions`, dan `verification`. Alat memiliki `id` UUID dan `text`. Langkah menambahkan `minutes` dan `warning`. Pengajuan dan terbit memvalidasi kategori, kesulitan, bidang inti, urutan langkah yang tersimpan, waktu, dan minimal tiga sumber HTTPS berbeda. Daftar menerima `difficulty=easy|medium|advanced`. [Masukan Tutorial](../database/seeds/tutorial-cadangan.json)
+
+Bab School memakai `space: "school"`, `type: "school_chapter"`, dan `body.format: "school.v1"`. Pengajuan dan terbit memerlukan empat bagian modul dengan total minimal 500 kata, metadata pembelajaran, rujukan HTTPS, dan lima soal dengan tiga pilihan serta pembahasan. Detail publik menyertakan `revision` dan soal dengan `prompt` serta `options`. Kunci dan pembahasan tersedia melalui admin dan hasil pengiriman kuis yang sah. [Masukan School](../database/seeds/school-pecahan.json)
+
 ## Akun, publikasi dan dukungan
 
 | Metode dan route | Akses | Input dan hasil |
@@ -29,6 +52,8 @@ JSON standar dibaca hingga 32 KB. Unggahan memakai batas di bawah. Kegagalan ser
 | `GET/POST /api/account/sessions`, `POST /api/account/activity` | Akun sendiri | GET menampilkan hingga 50 sesi aktif dengan waktu dan ID internal. POST sessions mencabut sesi lain milik akun. POST activity memperbarui waktu terakhir dengan pembatas satu menit. |
 | `GET/POST/DELETE /api/account/avatar` | Akun sendiri | GET varian `small`, `medium`, atau `large`; POST multipart `avatar` hingga 1 MB; DELETE hapus varian. |
 | `GET /api/content`, `GET /api/content/:space/:slug` | Publik | Daftar mendukung `page`, `limit` (1–50), ruang, tipe, urut, pencarian, kategori dan tag. Detail hanya publikasi yang sah. |
+| `GET/POST /api/school/:slug/quiz` | Akun sendiri | GET mengembalikan `revision`, `bestScore`, dan `attempts`. POST menerima `revision` dan lima indeks pilihan `answers` (0–2), lalu menilai dan mengembalikan pembahasan. Revisi usang mendapat 409. |
+| `GET/PATCH/POST /api/line` | Akun pilot pada loopback | GET profil sendiri dan hubungan, atau profil melalui parameter `handle`. PATCH menerima `name`, `bio`, `visibility`. POST menerima `handle` dan aksi `request`, `accept`, `remove`, `block`, `unblock` atau `report`. Laporan juga menerima `message` dan UUID `requestId`. Gerbang tertutup atau akses profil yang tidak diizinkan menghasilkan 404. |
 | `GET /api/media/:id` | Berdasar visibilitas dan relasi media | UUID. Pustaka privat diizinkan untuk pengelola berwenang atau penerima sah. PDF, TXT dan CSV diunduh sebagai lampiran. |
 | `GET/POST /api/notifications` | GET umum tersedia untuk publik; POST butuh sesi | GET memakai kategori, limit dan cursor `after`. POST UUID menandai telah dibaca secara idempoten sesuai hak pengguna. |
 | `POST /api/report` | Publik, origin wajib | JSON atau multipart. Isi 10–1.000 karakter, tautan HTTP(S) opsional, foto maksimal 2 MB, dan UUID `requestId` opsional. Maksimal tiga laporan per 24 jam. Pengulangan identik memakai identitas akun/peramban yang sama. |
@@ -52,3 +77,23 @@ JSON standar dibaca hingga 32 KB. Unggahan memakai batas di bawah. Kegagalan ser
 | `GET/POST /api/admin/operations`, `GET /api/admin/operations/artifacts/:id` | `page` dan `backups` untuk daftar, `request=<uuid>` untuk memeriksa pengajuan sendiri setelah koneksi putus. POST menerima UUID, jenis operasi, konfirmasi, kata sandi dan ID artefak bila diperlukan. Unduhan membutuhkan MFA dan mount privat. |
 
 Worker pesan dan operasi tidak mengakses endpoint admin melalui HTTP. Keduanya membaca antrean PostgreSQL dengan transaksi dan penguncian. Probe kesehatan dari host memakai loopback. Jadwal dan cara membaca log tersedia pada [panduan systemd](../ops/systemd/README.md).
+
+## Pesanan pilot Madevi Services
+
+Route ini tersedia pada pilot development loopback. Respons pesanan dan berkas memakai `private, no-store`. Akses peserta dibatasi pada pesanan sendiri. Panel memakai sesi pemilik dengan MFA.
+
+| Metode dan route | Kontrak |
+| --- | --- |
+| `GET /api/services/orders?page=1` | Daftar pesanan dengan 20 entri per halaman. Pemilik melihat antrean pilot. |
+| `POST /api/services/orders` | Pemesan mengirim `id` UUID dan `brief` sepanjang 20–4.000 karakter. Kirim lagi UUID dengan brief yang sama untuk memeriksa percobaan tidak pasti. |
+| `GET /api/services/orders/:id` | Rincian privat, versi aktif, status, penawaran dan hingga 50 peristiwa terbaru. |
+| `PATCH /api/services/orders/:id` | `action` dan `expectedVersion`. Pemilik memakai `analyze`, `quote` dengan `scope` dan `amount` rupiah, `start`, atau `revoke` dengan `note`. Pemesan memakai `accept_quote`, `approve_draft`, atau `request_changes` dengan `note`. Versi usang mendapat 409. |
+| `GET/POST /api/services/orders/:id/files/:kind` | `kind` adalah `draft` atau `delivery`. POST pemilik memakai multipart `file` dan `expectedVersion`. GET memakai `version` untuk membaca draf WebP atau mengunduh hasil. Akses mengikuti pemilik pesanan, versi, status, masa berlaku hasil, dan pencabutan. |
+
+[Uji dan batas pilot Services](pilot-services.md)
+
+## Produk Madevi Shop
+
+Gunakan API konten yang sudah ada dengan `space: "shop"`, `type: "shop_product"` dan `body.format: "shop.v1"`. Body menyimpan `description`, `merchant`, `link`, `linkState`, `imageAlt`, `imageCredit`, `imagePermitted`, `checkedOn`, `priceIdr` dan `availability`. Draf menerima tautan kosong. Saat diisi, URL harus HTTPS dengan nama domain dan tanpa kredensial. Status tautan menerima `active` atau `unavailable`. Status stok menerima `available`, `unavailable`, atau `unknown`. Harga rupiah memakai bilangan bulat atau `null`.
+
+Gunakan satu UUID foto publik WebP dalam `metadata.mediaIds` dan kategori `produk-edukasi` atau `peralatan-belajar`. Pengajuan dan publikasi memberi 422 bila bidang wajib, tanggal yang sah atau konfirmasi hak publikasi belum lengkap. Penyimpanan foto dan publikasi mengikuti hak akses media serta alur revisi konten. [Panduan Shop](pilot-shop.md)

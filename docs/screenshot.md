@@ -12,6 +12,14 @@ Galeri merekam aplikasi Madevi yang benar-benar dijalankan di komputer lokal. Pr
 MADEVI_TEST_DATABASE_URL='postgresql://ROLE:PASSWORD@127.0.0.1:5432/madevi_ci_screenshots' npm run screenshots
 ```
 
+Tambahkan `-- --explore-only` untuk memperbarui tiga cuplikan Explore. Gunakan database screenshot kosong untuk tiap pengambilan.
+
+Tambahkan `-- --shop-only` untuk memeriksa alur F7 dan memperbarui cuplikan katalog kosong serta editor produk. Skrip menguji satu produk sintetis pada database screenshot dan menariknya dari katalog sebelum selesai.
+
+Lima cuplikan pilot F2–F5 diambil saat alur ruang berjalan di Chromium. Jalankan suite PostgreSQL dengan `MADEVI_VISUAL_CHECK=1` dan `MADEVI_TEST_ROOM_SHOTS=1` pada database uji kosong. [Prasyarat dan perintah pilot](pilot-ruang.md#verifikasi-lokal)
+
+Pengaturan yang sama juga merekam panel dan serah terima Services. Semua brief, harga dan akun dalam cuplikan itu adalah data uji. [Pilot Services](pilot-services.md)
+
 Skrip menjalankan aplikasi asli dari checkout pada port loopback dinamis. Ia memeriksa database uji, menjalankan migrasi dan membuat akun sintetis. Admin login dengan password lalu menyelesaikan aktivasi autentikator melalui UI. Browser baru memakai tema terang, bahasa Indonesia, reduced motion, zona waktu Asia/Jakarta, dan viewport 1440×900 untuk desktop atau 390×844 untuk ponsel. Pengambilan menunggu font dan gambar siap. Masa berlaku konfigurasi uji terbatas pada proses screenshot. Database uji dapat dibersihkan setelah bukti diperiksa.
 
 ## Hasil dan pemeriksaan visual
@@ -24,6 +32,18 @@ Skrip menjalankan aplikasi asli dari checkout pada port loopback dinamis. Ia mem
 | `profil.png` | Tab Status setelah login sebagai Madevi-User. |
 | `admin.png` | Dashboard setelah login sebagai Madevi-Admin dengan MFA pada lingkungan pengujian. |
 | `admin-pemulihan.png` | Panel Database & Pemulihan dalam kondisi worker host belum dikonfigurasi. |
+| `explore-desktop.png` | Halaman baca fotosintesis di layar lebar. |
+| `explore-ponsel.png` | Ringkasan, estimasi baca dan awal materi pada ponsel. |
+| `explore-editor.png` | Draf artikel terstruktur dalam panel pemilik. |
+| `tutorial-ceklis.png` | Daftar alat, ceklis langkah, dan peringatan K3 pada ponsel. |
+| `konverter-panjang.png` | Konversi 2,5 kaki ke 762 mm dengan formula dan presisi. |
+| `school-hasil-kuis.png` | Nilai dan pembahasan lima soal setelah jawaban dikirim. |
+| `line-tertutup.png` | Halaman Line untuk pengunjung publik. |
+| `line-pilot.png` | Pencarian nama, visibilitas dan permintaan pertemanan akun sintetis. |
+| `services-panel.png` | Antrean dan rincian pesanan sintetis di panel pemilik. |
+| `services-serah-terima.png` | Penawaran yang disetujui, tautan unduh hasil, dan riwayat di ponsel. |
+| `shop-katalog-kosong.png` | Madevi Shop sebelum produk pertama diterbitkan. |
+| `shop-editor.png` | Formulir produk afiliasi yang menunggu materi dari pemilik. |
 
 Buka semua hasil pada resolusi asli. Periksa bahwa isi sesuai judul, ukuran masuk akal, teks terbaca, gambar dan font tampil, serta tidak ada dialog kesalahan, data nyata, password atau kode pemulihan. Lihat preview [README](../README.md#cuplikan-aplikasi-lokal) dan jalankan `git status --short` untuk melihat gambar yang diperbarui. Jika UI berubah, simpan screenshot yang terdampak dan sesuaikan konteks sumber pada keterangan README saat diperlukan.
 

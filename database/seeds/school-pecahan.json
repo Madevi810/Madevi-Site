@@ -1,0 +1,32 @@
+{
+  "space": "school",
+  "type": "school_chapter",
+  "slug": "pecahan-biasa-sd",
+  "title": "Pecahan Biasa",
+  "metadata": {
+    "category": "matematika-sd",
+    "description": "Kenali pembilang dan penyebut, gambar pecahan, lalu cek pemahaman dengan lima soal.",
+    "sources": [
+      {"title":"OpenStax Prealgebra 2e, Visualize Fractions","url":"https://openstax.org/books/prealgebra-2e/pages/4-1-visualize-fractions"}
+    ]
+  },
+  "body": {
+    "format":"school.v1",
+    "level":"SD",
+    "grade":"4",
+    "semester":"1",
+    "subject":"Matematika",
+    "edition":"Madevi • belajar mandiri • edisi 1",
+    "concept":"Bayangkan selembar kertas berbentuk persegi panjang. Lipat menjadi dua, buka, lalu lihat bekas lipatan. Kedua bagian menutupi luas yang sama. Warnai satu bagian dan tulis 1/2. Angka 2 menyatakan bahwa kertas dibagi menjadi dua bagian sama luas. Angka 1 menyatakan bahwa satu bagian dipilih. Jika lipatan miring memberi dua bagian yang tidak sama luas, satu bagian tidak dapat langsung disebut setengah.\n\nSekarang lipat kertas yang sama menjadi empat bagian sama luas. Jika dua bagian diwarnai, kita boleh menulis 2/4. Luas yang diwarnai sama dengan 1/2. Garis lipatan tambahan mengubah jumlah bagian yang kita hitung. Luasnya tetap. Coba tandai 1/2 dan 2/4 pada garis dari nol sampai satu. Keduanya bertemu di titik yang sama.\n\nUkuran benda utuh juga penting. Setengah lembar buku catatan dan setengah kertas gambar yang lebih besar sama-sama bernilai 1/2 dari benda masing-masing. Luas kedua potongannya berbeda. Saat membandingkan luas potongan, periksa dulu apakah kedua benda utuh memiliki luas yang sama.",
+    "glossary":"Benda utuh adalah satu kesatuan yang kita jadikan patokan. Pada soal tentang bagian kertas, benda utuh adalah satu lembar sebelum dilipat. Pada soal tentang bagian kumpulan, benda utuh dapat berupa semua kelereng dalam satu kantong. Tulislah patokannya sebelum memilih angka.\n\nPembilang adalah bilangan di atas garis pecahan. Pembilang menyatakan berapa bagian yang sedang dihitung. Penyebut adalah bilangan di bawah garis. Penyebut menyatakan berapa bagian sama besar yang membentuk satu utuh. Dalam 3/8, terdapat tiga bagian yang dihitung dari delapan bagian sama besar. Penyebut nol tidak digunakan karena satu utuh tidak dapat dibagi menjadi nol bagian.\n\nPecahan satuan mempunyai pembilang satu. Pecahan 1/8 adalah satu bagian dari delapan bagian sama besar. Tiga bagian dengan ukuran 1/8 membentuk 3/8. Pecahan senilai adalah dua penulisan yang mewakili nilai yang sama. Contohnya 1/3 dan 2/6, karena setiap sepertiga dapat dibagi lagi menjadi dua potong tanpa mengubah totalnya.",
+    "caseStudy":"Sari membuat papan pengamatan dengan delapan kotak dari kertas bergaris. Ukuran setiap kotak sama. Ia menaruh gambar daun pada tiga kotak dan gambar bunga pada dua kotak. Tiga kotak masih kosong. Berapa bagian papan yang memuat gambar daun? Hitung semua kotak sebagai patokan sehingga penyebutnya delapan. Hitung tiga kotak daun sehingga pembilangnya tiga. Bagian papan untuk daun adalah 3/8.\n\nBerapa bagian papan yang berisi gambar? Setiap gambar ditempatkan di kotak yang berbeda. Gabungkan tiga kotak daun dan dua kotak bunga sehingga lima kotak berisi gambar. Penyebut tetap delapan karena papan masih sama. Bagian papan yang berisi gambar adalah 5/8. Bagian kosong adalah 3/8. Gambar sebuah persegi panjang dengan delapan kotak dan arsir lima untuk memeriksa kedua jawaban.\n\nSari lalu membagi setiap kotak menjadi dua kotak lebih kecil. Kini terdapat enam kotak kecil untuk daun dari enam belas kotak kecil. Luas yang ditempati daun belum berubah. Artinya 6/16 dan 3/8 menyatakan bagian yang sama. Cobalah mengulang cara ini untuk bagian bunga dan bandingkan kedua penulisannya.",
+    "summary":"Untuk menulis pecahan, mulai dengan menentukan satu utuh dan memastikan bagian-bagiannya sama besar. Hitung seluruh bagian untuk penyebut. Hitung hanya bagian yang ditanyakan untuk pembilang. Baca jawaban kembali dengan kalimat lengkap. Misalnya, tiga dari delapan kotak papan dipakai untuk daun. Kalimat itu membantu menghindari tertukarnya kedua angka.\n\nGunakan gambar ketika bentuk soal berubah. Pada garis bilangan, bagi jarak antara nol dan satu sesuai penyebut. Bergerak dari nol sejauh jumlah bagian yang disebut pembilang. Untuk membandingkan pecahan, gunakan garis bilangan yang sama. Titik yang lebih ke kanan mewakili nilai yang lebih besar. Pada dua pecahan senilai, titiknya berimpit.\n\nUji diri dengan menggambar enam bagian sama besar dan mewarnai dua. Coba bagi setiap bagian sekali lagi. Jelaskan mengapa 2/6 dan 4/12 tetap mewakili luas yang sama. Jika penjelasan masih sulit, tandai dulu kedua gambar dan sebutkan benda utuhnya sebelum mengerjakan kuis.",
+    "questions":[
+      {"prompt":"Satu papan memiliki delapan kotak sama besar. Tiga kotak diwarnai. Berapa pecahan bagian yang diwarnai?","options":["8/3","3/8","5/8"],"answer":1,"explanation":"Papan memiliki delapan bagian sama besar. Tiga bagian yang dipilih menjadi pembilang."},
+      {"prompt":"Apa arti penyebut 5 pada 2/5?","options":["Lima bagian sama besar dalam satu utuh","Lima bagian yang diwarnai","Lima benda utuh"],"answer":0,"explanation":"Penyebut menyatakan jumlah bagian sama besar dalam satu utuh."},
+      {"prompt":"Manakah pecahan yang senilai dengan 1/2?","options":["1/4","3/4","2/4"],"answer":2,"explanation":"Bagi tiap setengah menjadi dua. Satu bagian dari dua berubah penulisan menjadi dua bagian dari empat."},
+      {"prompt":"Sebuah kertas dilipat menjadi dua bagian yang luasnya berbeda. Apa yang harus dilakukan untuk menunjukkan 1/2?","options":["Warnai bagian yang lebih besar","Buat dua bagian yang luasnya sama","Tambahkan satu lipatan sembarang"],"answer":1,"explanation":"Satu bagian hanya mewakili setengah jika kedua bagian mempunyai luas yang sama."},
+      {"prompt":"Dari nol ke satu terdapat enam selang sama panjang. Berapa selang untuk mencapai 4/6?","options":["Empat","Dua","Enam"],"answer":0,"explanation":"Setiap selang bernilai 1/6. Pembilang 4 berarti bergerak empat selang dari nol."}
+    ]
+  }
+}

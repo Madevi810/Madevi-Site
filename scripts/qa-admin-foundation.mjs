@@ -16,6 +16,22 @@ export async function verifyAdminFoundation({origin,adminCookie,userCookie,other
     assert.equal(response.status,status,`${method} ${path}: ${await response.clone().text()}`);
     return response.json();
   }
+  async function expectWriteFailure(action,path,data,method="POST") {
+    const allowedActions = new Set(["content.create","content.revise","content.publish"]);
+    assert.ok(allowedActions.has(action));
+    await db.exec(`ALTER TABLE madevi_audit ADD CONSTRAINT qa_storage_failure CHECK (action <> '${action}') NOT VALID`);
+    try {
+      const response = await request(path,{data,method});
+      assert.equal(response.status,503);
+      const result = await response.json();
+      assert.match(result.requestId,/^[a-f0-9-]{36}$/);
+      assert.equal(response.headers.get("x-request-id"),result.requestId);
+      assert.equal(result.error.code,"UNAVAILABLE");
+      assert.doesNotMatch(JSON.stringify(result),/qa_storage_failure|madevi_audit|23514/);
+    } finally {
+      await db.exec("ALTER TABLE madevi_audit DROP CONSTRAINT qa_storage_failure");
+    }
+  }
   const outsider={cookie:otherCookie};
   for(const path of ["summary","media","site","support","messages","operations"]) {
     assert.equal((await request(`/api/admin/${path}`,outsider)).status,403);
@@ -43,12 +59,23 @@ export async function verifyAdminFoundation({origin,adminCookie,userCookie,other
   const draft={space:"school",type:"article",slug:"fondasi-uji",title:"Fondasi browser uji",body:{blocks:["Teks pengujian lokal."]},
     metadata:{category:"Kategori Contoh",tags:["sintetis"],sources:[{title:"Rujukan",url:"https://example.invalid/rujukan"}],mediaIds:[publicImage.id]}};
   await send("/api/admin/content",{...draft,metadata:{mediaIds:[privateImage.id]}},"POST",400);
+  await send("/api/admin/content",{...draft,metadata:{sources:[{title:"URL belum lengkap",url:"bukan URL"}]}},"POST",400);
+  await expectWriteFailure("content.create","/api/admin/content",draft);
+  assert.equal((await read("/api/admin/content?space=school&q=Fondasi+browser+uji")).total,0);
   const article=await send("/api/admin/content",draft,"POST",201);
+  await send("/api/admin/content",draft,"POST",409);
   const articlePath=`/api/admin/content/${article.id}`;
   const html=async (path)=>await (await request(path,{cookie:""})).text();
   assert.doesNotMatch(await html("/ruang/school"),/Fondasi browser uji/);
   assert.equal((await request(`/api/media/${publicImage.id}`,{cookie:""})).status,404);
-  for(const action of ["submit","approve","publish"])await send(articlePath,{action,expectedRevision:1});
+  for(const action of ["submit","approve"])await send(articlePath,{action,expectedRevision:1});
+  await expectWriteFailure("content.publish",articlePath,{action:"publish",expectedRevision:1});
+  const approved=await read(articlePath);
+  assert.equal(approved.workflow_status,"approved");
+  assert.equal(approved.published_revision,null);
+  assert.equal((await request("/baca/school/fondasi-uji",{cookie:""})).status,404);
+  assert.equal((await request(`/api/media/${publicImage.id}`,{cookie:""})).status,404);
+  await send(articlePath,{action:"publish",expectedRevision:1});
   const publicPage=await html("/ruang/school?category=Kategori+Contoh&tag=sintetis");
   assert.match(publicPage,/Fondasi browser uji/);
   assert.match(await html("/baca/school/fondasi-uji"),/https:\/\/example.invalid\/rujukan/);
@@ -57,7 +84,13 @@ export async function verifyAdminFoundation({origin,adminCookie,userCookie,other
   assert.equal((await read(`${articlePath}/revisions`)).items[0].revision,1);
   const replica=await send(`${articlePath}/revisions`,{revision:1,slug:"fondasi-salinan"});
   assert.equal(replica.status,"draft");
-  await send(articlePath,{title:"Revisi tersimpan",body:{blocks:["Khusus draf."]},metadata:draft.metadata,expectedRevision:1},"PATCH");
+  const revision={title:"Revisi tersimpan",body:{blocks:["Khusus draf."]},metadata:draft.metadata,expectedRevision:1};
+  await expectWriteFailure("content.revise",articlePath,revision,"PATCH");
+  assert.equal((await read(articlePath)).latest_revision,1);
+  assert.deepEqual((await read(`${articlePath}/revisions`)).items.map(item=>item.revision),[1]);
+  await send(articlePath,revision,"PATCH");
+  await send(articlePath,revision,"PATCH",409);
+  console.log("Lulus: kegagalan penyimpanan konten memberi 503 berkorelasi dan membatalkan draf, revisi, lampiran serta publikasi.");
   const rollback=await send(`${articlePath}/revisions`,{revision:1,expectedRevision:2});
   assert.equal(rollback.revision,3);
   const before=await html("/ruang/school");

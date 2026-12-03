@@ -1,0 +1,1 @@
+DROP TABLE madevi_service_order_events, madevi_service_order_files, madevi_service_orders;

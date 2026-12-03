@@ -23,7 +23,7 @@ async function handleGET(request:Request) {
       return Response.json({history:rows},{headers});
     }
     const {page,limit,status} = parsed.data;
-    const {rows} = await pool.query(`SELECT id,body,user_id,reference_url,status,priority,automatic_response,
+    const {rows} = await pool.query(`SELECT id,body,user_id,reference_url,status,priority,automatic_response,line_subject,
       (image_webp IS NOT NULL) AS has_image,created_at FROM madevi_reports
       WHERE ($1::text IS NULL OR status=$1) AND ($4::text IS NULL OR priority=$4)
       ORDER BY created_at DESC,id DESC LIMIT $2 OFFSET $3`, [status||null,limit+1,(page-1)*limit,priority.data??null]);

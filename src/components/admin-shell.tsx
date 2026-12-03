@@ -11,13 +11,14 @@ import { AdminMessages } from "./admin-messages";
 import { AdminAccounts, AdminReports, AdminRules, AdminSummary } from "./admin-records";
 import { AdminSite, AdminMedia } from "./admin-site-media";
 import { AdminSystem } from "./admin-system";
+import { ServicesOrders } from "./services-orders";
 import { NotificationCenter } from "./notification-center";
 import { AdminHeading, useAdminData } from "./admin-data";
 import { topBar, brand, brandMark, headerRight, roundControl, popup, popupTitle, popupRow, popupButton, drawerLayer, backdrop, drawer, drawerHeader, drawerBrand, drawerBrandMark, adminMain, adminPanel, avatar, adminMenu, adminLogout, roomPill, roomPillText, fieldLabel, inputControl, statusMessage, textButton, primaryButton } from "./styles";
 
 const groups=[
   {label:"Ringkasan",items:[["dashboard","Dashboard",LayoutDashboard],["statistics","Statistik & Monitoring",Activity]]},
-  {label:"Isi website",items:[["content","Ruang Madevi",FileText],["pages","Halaman & Navigasi",Globe],["media","Media & Berkas",Image]]},
+  {label:"Isi website",items:[["content","Ruang Madevi",FileText],["pages","Halaman & Navigasi",Globe],["media","Media & Berkas",Image],["services","Pesanan jasa",FileText]]},
   {label:"Akun dan komunikasi",items:[["users","Pengguna",Users],["notifications","Notifikasi & Pesan",Bell],["rules","Asisten & Respons Otomatis",MessagesSquare],["reports","Laporan & Dukungan",Activity]]},
   {label:"Operasional",items:[["system","Database & Pemulihan",Database],["settings","Pengaturan Website",Settings],["security","Keamanan & Audit",ShieldCheck]]},
 ] as const;
@@ -25,7 +26,7 @@ const menuItems=groups.flatMap(group=>[...group.items]);
 const focusStyle="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-madevi-accent";
 const activeStyle="aria-[current=page]:border-madevi-accent aria-[current=page]:bg-madevi-soft aria-[current=page]:ring-1 aria-[current=page]:ring-madevi-accent";
 
-export function AdminShell({name,profile=false,email="",username=""}:{name:string;profile?:boolean;email?:string;username?:string}) {
+export function AdminShell({name,profile=false,email="",username="",servicesPilot=false}:{name:string;profile?:boolean;email?:string;username?:string;servicesPilot?:boolean}) {
   const [location,setLocation]=useState({panel:"dashboard",room:""});
   const [open,setOpen]=useState(false),[menuQuery,setMenuQuery]=useState(""),[focusSearch,setFocusSearch]=useState(false);
   const [roomsOpen,setRoomsOpen]=useState(false);
@@ -41,7 +42,8 @@ export function AdminShell({name,profile=false,email="",username=""}:{name:strin
       const query=new URLSearchParams(window.location.search);
       const panel=query.get("panel"), room=query.get("room");
       setRoomsOpen(panel==="content");
-      setLocation({panel:menuItems.some(item=>item[0]===panel)?panel!:"dashboard",room:rooms.some(item=>item.slug===room)?room!:""});
+      const available=menuItems.some(item=>item[0]===panel)&&(panel!=="services"||servicesPilot);
+      setLocation({panel:available?panel!:"dashboard",room:rooms.some(item=>item.slug===room)?room!:""});
     }
     read();window.addEventListener("popstate",read);
     document.documentElement.dataset.theme=localStorage.getItem("madevi-theme")==="dark"?"dark":"light";
@@ -51,7 +53,7 @@ export function AdminShell({name,profile=false,email="",username=""}:{name:strin
     }
     document.addEventListener("keydown",dismiss);document.addEventListener("pointerdown",outside);
     return ()=>{window.removeEventListener("popstate",read);document.removeEventListener("keydown",dismiss);document.removeEventListener("pointerdown",outside);};
-  },[]);
+  },[servicesPilot]);
   function target(panel:string,room?:string) {
     const query=new URLSearchParams();
     if(panel!=="dashboard")query.set("panel",panel);
@@ -70,12 +72,12 @@ export function AdminShell({name,profile=false,email="",username=""}:{name:strin
   const query=menuQuery.trim().toLowerCase();
   const showRooms=roomsOpen||Boolean(query);
   const matches=(label:string)=>label.toLowerCase().includes(query);
-  const hasResults=menuItems.some(item=>matches(item[1]))||rooms.some(room=>matches(room.name));
+  const hasResults=menuItems.some(item=>(item[0]!=="services"||servicesPilot)&&matches(item[1]))||rooms.some(room=>matches(room.name));
   const nav=<>
     <label className={fieldLabel}>Cari menu<input className={inputControl} type="search" value={menuQuery} onChange={e=>setMenuQuery(e.target.value)}/></label>
     <nav aria-label="Panel admin">
       {groups.map(group=>{
-        const visible=group.items.filter(([id,label])=>matches(label)||(id==="content"&&rooms.some(room=>matches(room.name))));
+        const visible=group.items.filter(([id,label])=>(id!=="services"||servicesPilot)&&(matches(label)||(id==="content"&&rooms.some(room=>matches(room.name)))));
         if(!visible.length)return null;
         return <section className="my-4" key={group.label}><h2 className="text-xs font-semibold text-madevi-muted">{group.label}</h2>
           {visible.map(([id,label,Icon])=>{
@@ -152,6 +154,7 @@ export function AdminShell({name,profile=false,email="",username=""}:{name:strin
       {panel==="system"&&<AdminSystem/>}
       {(panel==="settings"||panel==="pages")&&<AdminSite key={panel} mode={panel}/>}
       {panel==="media"&&<AdminMedia/>}
+      {panel==="services"&&servicesPilot&&<><AdminHeading description="Uji penawaran, peninjauan, dan serah terima.">Pesanan jasa</AdminHeading><ServicesOrders admin/></>}
     </>}
   </main>
   </div>

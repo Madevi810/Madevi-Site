@@ -1,0 +1,46 @@
+{
+  "space": "explore",
+  "type": "explore_article",
+  "slug": "apa-itu-fotosintesis",
+  "title": "Apa Itu Fotosintesis?",
+  "body": {
+    "format": "explore.v1",
+    "concept": [
+      "Daun yang terkena cahaya melakukan pekerjaan yang sulit terlihat dari luar. Sel-selnya menangkap energi cahaya dan menggunakannya untuk menyusun molekul organik dari karbon dioksida dan air. Proses ini disebut fotosintesis. Karbon yang semula menjadi bagian dari gas di udara akhirnya bisa menjadi bagian dari jaringan daun, buah, atau batang. Energi yang ditangkap ikut tersimpan dalam senyawa tersebut dan dapat digunakan oleh sel saat diperlukan.",
+      "Pada tumbuhan, banyak reaksi fotosintesis berlangsung di kloroplas, bagian kecil di dalam sel daun. Di dalamnya terdapat klorofil, pigmen yang menyerap cahaya. Karbon dioksida masuk ke daun terutama melalui stomata, yaitu pori yang dapat membuka dan menutup. Akar menyerap air yang kemudian diangkut ke daun melalui pembuluh. Letak ketiga masukan ini berbeda. Cahaya memberi energi, sementara air dan karbon dioksida menyumbang bahan untuk rangkaian reaksi.",
+      "Ahli biologi membagi rangkaian itu menjadi dua bagian yang saling menyokong. Reaksi yang bergantung pada cahaya memindahkan energi ke molekul pembawa seperti ATP dan NADPH. Pemecahan air dalam tahap ini menghasilkan oksigen yang dapat keluar dari daun. Tahap berikutnya, siklus Calvin, memakai ATP dan NADPH untuk memasukkan karbon dioksida ke dalam senyawa organik. Salah satu hasilnya adalah molekul berkarbon tiga, G3P, yang dapat menjadi bahan untuk membentuk berbagai gula.",
+      "Persamaan ringkas fotosintesis sering menggambarkan air dan karbon dioksida di satu sisi, serta gula dan oksigen di sisi lain. Persamaan itu membantu mengikuti bahan awal dan hasil keseluruhan. Kloroplas sebenarnya menjalankan rangkaian reaksi dengan banyak perantara. Istilah reaksi bebas cahaya pada siklus Calvin berarti tahap tersebut tidak memakai cahaya secara langsung. Tahap itu tetap bergantung pada pasokan molekul pembawa yang dihasilkan oleh reaksi sebelumnya."
+    ],
+    "purpose": [
+      "Bagi tumbuhan, hasil fotosintesis menjadi modal untuk bertahan dan tumbuh. Sebagian gula dipakai dalam respirasi sel untuk menyediakan energi yang bisa dipakai saat itu juga. Sebagian lain disimpan sebagai pati atau dibawa ke jaringan yang memerlukan pasokan, seperti ujung akar dan buah yang sedang membesar. Tumbuhan juga memakai karbon hasil fotosintesis untuk membentuk selulosa, bahan penting dinding sel. Karena itu, hasil proses yang berlangsung di daun dapat menopang bagian tumbuhan yang jarang terkena cahaya.",
+      "Respirasi berlangsung siang dan malam. Ketika cahaya tersedia, fotosintesis dan respirasi bisa berlangsung bersamaan di tumbuhan yang sama. Pelepasan oksigen bersih dari daun bergantung pada besarnya produksi oksigen lewat fotosintesis dibandingkan pemakaiannya lewat respirasi. Saat pencahayaan berubah, perbandingan keduanya dapat berubah pula. Menyebutkan kedua proses ini membantu menjelaskan mengapa pertukaran gas suatu daun pada satu waktu mungkin berbeda dari pengamatan pada waktu lain.",
+      "Fotosintesis juga memasok energi bagi banyak rantai makanan. Seekor ulat memperoleh bahan dan energi dari daun yang dimakannya. Burung pemakan ulat menerima sebagian energi yang sebelumnya tersimpan di daun. Di perairan, fitoplankton yang berfotosintesis dapat menjadi makanan bagi hewan kecil yang kemudian dimakan ikan. Contoh darat dan laut mengikuti pola yang sama. Organisme penangkap cahaya menghasilkan bahan organik yang dapat berpindah dari satu tingkat rantai makanan ke tingkat selanjutnya.",
+      "Penyerapan karbon dioksida saat fotosintesis hanya salah satu aliran dalam siklus karbon. Karbon yang masuk ke tumbuhan dapat bertahan dalam kayu, berpindah lewat makanan, atau kembali ke udara lewat respirasi dan penguraian. Di laut, sebagian bahan organik dari permukaan tenggelam ke perairan lebih dalam. Besarnya karbon yang bertahan lama bergantung pada banyak proses. Mengetahui laju fotosintesis saja belum cukup untuk menyimpulkan berapa banyak karbon yang tersimpan dalam suatu ekosistem."
+    ],
+    "examples": [
+      "Bayangkan dua tanaman kacang dari jenis yang sama. Satu diletakkan di dekat jendela terang, sementara yang lain berada di bagian ruangan yang lebih redup. Jika air dan kondisi lainnya sebanding, tanaman di dekat jendela mungkin memperoleh energi cahaya lebih banyak. Pengamatan sederhana yang bisa dicatat adalah jumlah daun baru dan perubahan ukuran daun dari waktu ke waktu. Hasilnya menggambarkan pertumbuhan. Untuk mengetahui laju fotosintesis secara langsung, diperlukan pengukuran tambahan, misalnya perubahan kadar karbon dioksida di sekitar daun dalam kondisi yang terkendali.",
+      "Penjelasan dari percobaan pikiran tadi perlu mempertimbangkan batas cahaya dan air. Daun yang menerima cahaya cukup belum tentu terus menaikkan laju fotosintesis ketika cahaya bertambah. Suhu, ketersediaan air, dan pasokan karbon dioksida juga berpengaruh. Pada kondisi kering, banyak tumbuhan mengurangi bukaan stomata untuk membatasi hilangnya air. Bukaan yang lebih kecil juga dapat mengurangi karbon dioksida yang mencapai sel daun. Daun di tempat paling terang bisa mengalami kondisi yang kurang mendukung jika tumbuhan kekurangan air.",
+      "Contoh lain ada di permukaan laut. Fitoplankton memerlukan cahaya dan zat hara, sehingga kondisi yang mendukung pertumbuhannya berbeda antarwilayah dan musim. Bersamaan dengan tumbuhnya fitoplankton, hewan pemakannya mendapat pasokan makanan. Setelah bahan organik terurai, mikroorganisme dapat memakai oksigen yang terlarut. Karena itu, pengamatan air yang tampak lebih hijau membantu mengajukan pertanyaan tentang perubahan kehidupan di sana. Hasil foto saja belum mengukur produksi oksigen, kesehatan ekosistem, atau jumlah karbon yang tersimpan.",
+      "Untuk menguji pemahaman, ikuti jalur satu atom karbon. Karbon itu semula berada dalam karbon dioksida. Daun mengambilnya melalui stomata, lalu siklus Calvin ikut memasukkannya ke dalam molekul organik. Atom karbon tersebut bisa berakhir dalam pati yang disimpan tumbuhan atau berpindah ke organisme yang memakannya. Cahaya membantu menyediakan energi untuk perpindahan itu, sedangkan atom karbonnya berasal dari karbon dioksida. Perbedaan antara sumber bahan dan sumber energi menjelaskan inti fotosintesis."
+    ]
+  },
+  "metadata": {
+    "category": "biologis",
+    "description": "Bagaimana tumbuhan dan fitoplankton memakai cahaya untuk menyusun bahan organik, dari kerja kloroplas hingga perannya dalam rantai makanan.",
+    "tags": ["fotosintesis", "tumbuhan", "ekosistem"],
+    "sources": [
+      {
+        "title": "OpenStax Biology 2e — Overview of Photosynthesis",
+        "url": "https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"
+      },
+      {
+        "title": "Smithsonian Science Education Center — What Is Photosynthesis?",
+        "url": "https://ssec.si.edu/node/915"
+      },
+      {
+        "title": "NASA Earth Observatory — What Are Phytoplankton?",
+        "url": "https://science.nasa.gov/earth/earth-observatory/what-are-phytoplankton/"
+      }
+    ]
+  }
+}

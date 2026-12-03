@@ -19,9 +19,12 @@ Ikuti urutan ini dari memahami aplikasi sampai menyiapkan operasi. Panduan layan
 
 Baca [model akses dan prosedur pemulihan](keamanan.md) dan [hasil pengujian keamanan](laporan-keamanan.md).
 
+[Laporan F0 dan F1](laporan-f0-f1.md) memuat bukti image, TOTP, transaksi konten, dan pilot Explore.
+
 ## Rujukan lain
 
 - [Panduan panel admin dan alur kerja](admin.md), [operasi dan pemulihan admin](operasi-admin.md) serta [backup dan pemulihan](../ops/backup-restore.md).
+- [Pilot Tutorial, Tools, School, dan Line](pilot-ruang.md), [pilot Services](pilot-services.md), serta [katalog Madevi Shop](pilot-shop.md).
 - [Rujukan API](api.md), [timer dan alarm host](../ops/systemd/README.md), dan [laporan penguatan operasi](laporan-operasi.md).
 - [Cara memperbarui screenshot](screenshot.md), [pemetaan arsip Pondasi](referensi-pondasi.md) dan [prioritas pengembangan](lanjutan.md).
 - [Laporan penyempurnaan admin](laporan-penyempurnaan-admin.md), [laporan fondasi admin](laporan-fondasi-admin.md), [laporan kesiapan default](laporan-kesiapan.md), [laporan screenshot dan dokumentasi](laporan-lanjutan.md), [laporan penataan sebelumnya](laporan-penataan.md), [bukti lokal v17](../ops/verification-v17.md) dan [CHANGELOG](../CHANGELOG.md).

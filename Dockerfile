@@ -1,3 +1,5 @@
+FROM buildpack-deps:bookworm-curl AS trusted-ca
+
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app
 COPY package*.json ./
@@ -16,21 +18,25 @@ COPY . .
 RUN DATABASE_URL=postgresql://build@127.0.0.1:5432/build BETTER_AUTH_SECRET=build-only-placeholder-at-least-32-characters BETTER_AUTH_URL=https://localhost MADEVI_ENV=staging MADEVI_DEMO_MODE=false npm run build
 
 FROM deps AS production-deps
-RUN npm prune --omit=dev --ignore-scripts --offline --no-audit --no-fund
+RUN npm prune --omit=dev --ignore-scripts --offline --no-audit --no-fund \
+    && npm pkg delete scripts.db:seed-demo
 
 FROM node:24-bookworm-slim AS runtime
 WORKDIR /app
-# Apply the Debian PAM security update and leave package managers in build stages.
-RUN --mount=type=secret,id=proxy_ca,mode=0444 \
+# Apply updates to installed Debian packages and leave package managers in build stages.
+RUN --mount=type=bind,from=trusted-ca,source=/etc/ssl/certs/ca-certificates.crt,target=/run/build-ca.pem \
+    --mount=type=secret,id=proxy_ca,mode=0444 \
     set -eu; \
-    if [ -f /run/secrets/proxy_ca ]; then set -- -o Acquire::https::CaInfo=/run/secrets/proxy_ca; else set --; fi; \
+    ca=/run/build-ca.pem; \
+    if [ -f /run/secrets/proxy_ca ]; then ca=/run/secrets/proxy_ca; fi; \
+    set -- -o "Acquire::https::CaInfo=$ca"; \
     sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources; \
-    apt-get "$@" update; \
-    apt-get "$@" install -y --no-install-recommends --only-upgrade libpam-modules libpam-modules-bin libpam-runtime libpam0g; \
+    apt-get "$@" update --error-on=any; \
+    DEBIAN_FRONTEND=noninteractive apt-get "$@" upgrade -y --no-install-recommends; \
     rm -rf /var/lib/apt/lists/* /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-v*; \
     rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-COPY --from=build --chown=node:node /app/package*.json ./
+COPY --from=production-deps --chown=node:node /app/package*.json ./
 COPY --from=production-deps /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public

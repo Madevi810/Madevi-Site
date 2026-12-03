@@ -10,12 +10,19 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { Pool } from "pg";
+import sharp from "sharp";
+import { verifyShopUI } from "./qa-shop.mjs";
+import explorePilot from "../database/seeds/explore-fotosintesis.json" with {type:"json"};
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const loopback = "127.0.0.1";
 const imageNames = [
   "beranda-desktop.png", "beranda-ponsel.png", "sidebar.png", "profil.png", "admin.png", "admin-pemulihan.png",
 ];
+const exploreImages = ["explore-desktop.png","explore-ponsel.png","explore-editor.png"];
+const exploreOnly = process.argv.includes("--explore-only");
+const shopOnly = process.argv.includes("--shop-only");
+const shopImages = ["shop-katalog-kosong.png", "shop-editor.png"];
 
 async function listen(server) {
   server.listen(0, loopback);
@@ -140,32 +147,34 @@ try {
   const desktopSize = { width: 1440, height: 900 };
   const desktop = await openPage(browser, origin, desktopSize);
   const mobile = await openPage(browser, origin, { width: 390, height: 844 }, true);
-  for (const [page, filename] of [[desktop, imageNames[0]], [mobile, imageNames[1]]]) {
-    await page.goto(origin);
-    await page.getByRole("heading", { level: 1 }).waitFor();
-    await capture(page, directory, filename);
-  }
+  if (!exploreOnly && !shopOnly) {
+    for (const [page, filename] of [[desktop, imageNames[0]], [mobile, imageNames[1]]]) {
+      await page.goto(origin);
+      await page.getByRole("heading", { level: 1 }).waitFor();
+      await capture(page, directory, filename);
+    }
 
-  const drawer = desktop.getByRole("dialog", { name: "Madevi", exact: true });
-  const openMenu = desktop.getByRole("button", { name: "Buka menu", exact: true });
-  // Static markup can be clickable before the development bundle hydrates.
-  for (let attempt = 0; attempt < 3 && !await drawer.isVisible(); attempt++) {
-    await openMenu.click();
-    await drawer.waitFor({ timeout: 3000 }).catch(error => {
-      if (error.name !== "TimeoutError") throw error;
-    });
-  }
-  await drawer.getByRole("navigation", { name: "Ruang Madevi", exact: true }).waitFor();
-  await capture(desktop, directory, imageNames[2]);
+    const drawer = desktop.getByRole("dialog", { name: "Madevi", exact: true });
+    const openMenu = desktop.getByRole("button", { name: "Buka menu", exact: true });
+    // Static markup can be clickable before the development bundle hydrates.
+    for (let attempt = 0; attempt < 3 && !await drawer.isVisible(); attempt++) {
+      await openMenu.click();
+      await drawer.waitFor({ timeout: 3000 }).catch(error => {
+        if (error.name !== "TimeoutError") throw error;
+      });
+    }
+    await drawer.getByRole("navigation", { name: "Ruang Madevi", exact: true }).waitFor();
+    await capture(desktop, directory, imageNames[2]);
 
-  await drawer.getByRole("button", { name: "Profil", exact: true }).click();
-  await signIn(desktop, "Madevi-User", password);
-  await desktop.getByRole("button", { name: "Keluar", exact: true }).waitFor();
-  await desktop.getByRole("heading", { name: "Madevi-User", exact: true }).waitFor();
-  await desktop.getByText("@madevi-user", { exact: true }).waitFor();
-  await capture(desktop, directory, imageNames[3]);
-  await desktop.getByRole("button",{name:"Buka pesan",exact:true}).click();
-  await desktop.getByRole("tab",{name:"Sistem",exact:true,selected:true}).waitFor();
+    await drawer.getByRole("button", { name: "Profil", exact: true }).click();
+    await signIn(desktop, "Madevi-User", password);
+    await desktop.getByRole("button", { name: "Keluar", exact: true }).waitFor();
+    await desktop.getByRole("heading", { name: "Madevi-User", exact: true }).waitFor();
+    await desktop.getByText("@madevi-user", { exact: true }).waitFor();
+    await capture(desktop, directory, imageNames[3]);
+    await desktop.getByRole("button",{name:"Buka pesan",exact:true}).click();
+    await desktop.getByRole("tab",{name:"Sistem",exact:true,selected:true}).waitFor();
+  }
 
   const admin = await openPage(browser, origin, desktopSize);
   await admin.goto(`${origin}/admin`);
@@ -182,16 +191,44 @@ try {
   await admin.getByRole("button",{name:"Aktifkan"}).click();
   await admin.getByRole("heading", { name: "Dashboard" }).waitFor();
   await admin.getByText("Terhubung", { exact: true }).waitFor();
-  await capture(admin, directory, imageNames[4]);
-  await admin.goto(`${origin}/admin?panel=system`);
-  await admin.getByRole("heading",{name:"Database & Pemulihan",exact:true}).waitFor();
-  await admin.getByRole("heading",{name:"Ajukan pekerjaan",exact:true}).waitFor();
-  await capture(admin,directory,imageNames[5]);
+  if (!exploreOnly && !shopOnly) {
+    await capture(admin, directory, imageNames[4]);
+    await admin.goto(`${origin}/admin?panel=system`);
+    await admin.getByRole("heading",{name:"Database & Pemulihan",exact:true}).waitFor();
+    await admin.getByRole("heading",{name:"Ajukan pekerjaan",exact:true}).waitFor();
+    await capture(admin,directory,imageNames[5]);
+  }
+
+  if (shopOnly) {
+    const adminCookie = (await admin.context().cookies(origin)).map(({name,value})=>`${name}=${value}`).join("; ");
+    const image = await sharp({create:{width:32,height:32,channels:3,background:"#ac8374"}}).png().toBuffer();
+    await verifyShopUI({browser,origin,adminCookie,image,screenshotDirectory:directory});
+  } else {
+    const contentApi = `${origin}/api/admin/content`;
+    const created = await admin.request.post(contentApi,{headers:{origin},data:explorePilot});
+    assert.equal(created.status(),201,"Draf Explore untuk screenshot gagal disimpan");
+    const article = await created.json();
+    await admin.goto(`${origin}/admin?panel=content&room=explore`);
+    await admin.getByText(explorePilot.title,{exact:true}).locator("../..").getByRole("button",{name:"Ubah",exact:true}).click();
+    await admin.getByRole("heading",{name:"Ubah draf"}).waitFor();
+    await admin.evaluate(()=>window.scrollTo(0,0));
+    await capture(admin,directory,exploreImages[2]);
+    for (const action of ["submit","approve","publish"]) {
+      const response = await admin.request.post(`${contentApi}/${article.id}`,{headers:{origin},data:{action,expectedRevision:article.revision}});
+      assert.equal(response.status(),200,`Publikasi screenshot Explore gagal pada ${action}`);
+    }
+    for (const [page, filename] of [[desktop,exploreImages[0]],[mobile,exploreImages[1]]]) {
+      await page.goto(`${origin}/baca/explore/${explorePilot.slug}`);
+      await page.getByRole("tab",{name:"Materi",selected:true}).waitFor();
+      await capture(page,directory,filename);
+    }
+  }
 
   const output = join(root, "docs", "screenshots");
   await mkdir(output, { recursive: true });
-  for (const name of imageNames) await copyFile(join(directory, name), join(output, name));
-  console.log(`Screenshot lokal selesai: ${imageNames.join(", ")}`);
+  const selectedImages = shopOnly ? shopImages : exploreOnly ? exploreImages : [...imageNames,...exploreImages];
+  for (const name of selectedImages) await copyFile(join(directory, name), join(output, name));
+  console.log(`Screenshot lokal selesai: ${selectedImages.join(", ")}`);
 } finally {
   await browser?.close();
   if (app && app.exitCode === null && app.signalCode === null) {

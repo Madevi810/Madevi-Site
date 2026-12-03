@@ -9,6 +9,7 @@ import { isPrivileged } from "@/lib/auth-policy";
 import { smtpSettings } from "@/lib/env";
 import { emailChangeSeconds, sessionUsable } from "@/lib/session-policy";
 import { pool } from "@/lib/db";
+import { totpVerificationPath } from "@/lib/totp-consumption";
 import { z } from "zod";
 import type { PoolClient } from "pg";
 
@@ -109,7 +110,8 @@ async function handlePOST(request:Request) {
   }
   if(path==="/update-user")return updateName(account,body);
   if(factorProof) {
-    if(path==="/two-factor/verify-totp"&&!account.row.twoFactorEnabled) {
+    if(path===totpVerificationPath) {
+      if(account.row.twoFactorEnabled)return reject("Mulai sesi masuk baru untuk menggunakan kode autentikator.",403);
       return serialSecurity(account,async()=>{
         const response=await recordedAuthentication(request,path);
         if(response.ok)await pool.query(`INSERT INTO madevi_audit(actor_id,action,target_id)

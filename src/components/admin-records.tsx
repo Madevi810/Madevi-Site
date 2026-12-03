@@ -101,7 +101,7 @@ export function AdminAccounts() {
   </section>)}</>;
 }
 
-type Report={id:string;body:string;created_at:string;reference_url:string|null;status:string;priority:string;has_image:boolean;automatic_response:string|null};
+type Report={id:string;body:string;created_at:string;reference_url:string|null;status:string;priority:string;has_image:boolean;automatic_response:string|null;line_subject:string|null};
 export function AdminReports() {
   const [status,setStatus]=useState(""), [priority,setPriority]=useState(""), [page,setPage]=useState(1), [selected,setSelected]=useState("");
   const list=useAdminData<{reports:Report[];pagination:{hasNext:boolean}}>(`/api/admin/reports?${new URLSearchParams({page:String(page),limit:"25",...(status?{status}:{}),...(priority?{priority}:{})})}`);
@@ -114,6 +114,7 @@ export function AdminReports() {
   </section>
   {!list.data?<AdminLoading error={list.error}/>:<section className={adminPanel}><h2>Antrean laporan</h2>{list.data.reports.length?list.data.reports.map(row=><article key={row.id} className="my-4 border-b border-madevi-line pb-4">
     <h3>Laporan #{row.id}</h3><time dateTime={row.created_at}>{localDate(row.created_at)}</time><p className="whitespace-pre-wrap">{row.body}</p>
+    {row.line_subject&&<p>Profil Line yang dilaporkan @{row.line_subject}</p>}
     {row.reference_url&&<p><a href={row.reference_url} rel="noreferrer" target="_blank">Tautan terkait</a></p>}{row.has_image&&<p><a href={`/api/admin/reports/${row.id}/image`} rel="noreferrer" target="_blank">Bukti privat</a></p>}
     {row.automatic_response&&<p>Respons otomatis: {row.automatic_response}</p>}
     <form key={row.status+row.priority} className="grid gap-3" onSubmit={async e=>{

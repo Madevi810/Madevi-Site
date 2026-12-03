@@ -8,6 +8,7 @@ export async function smokeBuiltApplication(env, db, exerciseOutage) {
   const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", "3000"], {
     env: {
       ...env, NODE_ENV: "production", MADEVI_ENV: "staging", MADEVI_DEMO_MODE: "false",
+      MADEVI_SERVICES_PILOT: "true",
       BETTER_AUTH_URL: "https://localhost", SMTP_HOST: "", SMTP_PORT: "", SMTP_USER: "", SMTP_PASS: "", MAIL_FROM: "",
     },
     stdio: "inherit",
@@ -33,6 +34,8 @@ export async function smokeBuiltApplication(env, db, exerciseOutage) {
       if(path==="/api/register")assert.equal((await disabled.json()).error.code,"UNAVAILABLE");
     }
     assert.equal((await response("/api/admin/users")).status, 403);
+    assert.equal((await response("/api/services/orders")).status, 404);
+    assert.match(await (await response("/ruang/services")).text(), /Pemesanan Madevi Services masih tertutup/);
     if (exerciseOutage) {
       await db.exec("ALTER TABLE madevi_schema_migrations RENAME TO madevi_qa_migrations_hidden");
       try {

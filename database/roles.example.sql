@@ -20,6 +20,16 @@ GRANT UPDATE (name,email,"emailVerified","updatedAt",image,username,"displayUser
   suspended,restriction,restricted_until) ON "user" TO :"runtime";
 GRANT SELECT, INSERT, UPDATE, DELETE ON "session","verification","twoFactor", "account" TO :"runtime";
 GRANT SELECT, INSERT, DELETE ON madevi_email_change_proof TO :"runtime";
+GRANT SELECT, INSERT, DELETE ON madevi_totp_consumptions TO :"runtime";
+GRANT UPDATE (expires_at) ON madevi_totp_consumptions TO :"runtime";
+GRANT SELECT, INSERT ON madevi_school_progress TO :"runtime";
+GRANT UPDATE (best_score,attempts,updated_at) ON madevi_school_progress TO :"runtime";
+GRANT SELECT ON madevi_line_members TO :"runtime";
+GRANT UPDATE (display_name,bio,visibility) ON madevi_line_members TO :"runtime";
+GRANT SELECT, INSERT, UPDATE, DELETE ON madevi_line_relationships TO :"runtime";
+GRANT SELECT, INSERT ON madevi_service_orders,madevi_service_order_events,madevi_service_order_files TO :"runtime";
+GRANT UPDATE (status,version,quote_scope,quote_amount,quote_accepted,draft_approved,access_revoked,delivery_expires_at) ON madevi_service_orders TO :"runtime";
+GRANT DELETE ON madevi_service_order_files TO :"runtime";
 GRANT SELECT, INSERT ON madevi_audit,madevi_security_events,madevi_report_events,madevi_site_history,
   madevi_content_revisions,madevi_moderation_events,madevi_revision_files,madevi_support_posts,
   madevi_notification_reads,madevi_notifications,madevi_message_requests TO :"runtime";

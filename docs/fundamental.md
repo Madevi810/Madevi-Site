@@ -4,17 +4,17 @@
 
 Pemilik mengendalikan proyek dan layanan. Satu admin utama mengendalikan fungsi pengelolaan di aplikasi. Akun website tetap mengikuti pendaftaran umum saat layanan email siap.
 
-Madevi menggabungkan pengetahuan, panduan praktik dan layanan digital agar pengunjung dapat belajar dan mencari bantuan melalui satu situs. Prioritas berikutnya adalah Explore & Learn dan Tutorial & Problem Solve. Halaman dan navigasi ketujuh ruang sudah tersedia. Konten asli masih menunggu penyusunan. Nama serta slug ruang berasal dari [src/lib/rooms.ts](../src/lib/rooms.ts).
+Madevi menggabungkan pengetahuan, panduan praktik dan layanan digital agar pengunjung dapat belajar dan mencari bantuan melalui satu situs. Prioritas pengembangan konten adalah Explore & Learn dan Tutorial & Problem Solve. Halaman dan navigasi ketujuh ruang sudah tersedia. Explore memiliki naskah pilot fotosintesis untuk alur draf, terbit dan baca. [Pilot Explore](explore-fotosintesis.md), [nama dan slug ruang](../src/lib/rooms.ts)
 
 | Ruang / slug | Tujuan dan batas pengembangan |
 | --- | --- |
-| Explore & Learn / `explore` | Artikel mendalam dengan contoh, ilustrasi, materi teks/video, dan rujukan. Kerangka penerbitan teks tersedia. Taksonomi dan penyajian video perlu dirancang. |
-| Tutorial & Problem Solve / `tutorial` | Panduan bertahap untuk keterampilan dan masalah nyata. Kerangka penerbitan teks tersedia. Format langkah, pemeriksaan sumber, serta kategori akan ditetapkan saat konten disiapkan. |
-| Madevi School / `school` | Pendidikan terstruktur bagi anak dan pembelajar di berbagai jenjang, dengan materi, tugas, ujian, penilaian dan kelulusan. Kurikulum, perlindungan anak, kemitraan, dan pengakuan resmi masih terbuka. |
-| Madevi Shop / `shop` | Katalog afiliasi untuk menemukan produk dan membeli di toko luar. Sumber harga, deskripsi dan foto bergantung pada izin/lisensi dan ketentuan mitra. Belum ada katalog atau checkout. |
-| Tools & Equipment / `tools` | Kalkulator, konverter, simulator dan utilitas. Klaster, rumus, batas input dan verifikasi hasil ditentukan per alat. |
-| Madevi Services / `services` | Jasa seperti desain, digital printing, undangan online dan konsultasi. Pemesanan, simulasi, status dan transaksi belum dibangun. |
-| Madevi Line / `line` | Komunitas untuk kreativitas dan curhat, dengan rencana profil, pertemanan, chat, blokir, status dan unggahan karya. Saat ini hanya ada fondasi pengaturan privasi dan kelompok notifikasi sosial. Relasi, pesan dan moderasi komunitas menunggu desain keselamatan, privasi, dan retensi. |
+| Explore & Learn / `explore` | Artikel terstruktur dengan ringkasan, penjelasan konsep, fungsi, contoh, dan rujukan. Tujuh belas kategori pilot tersedia. Rekonsiliasi kode kategori dengan arsip dan produksi video masih terbuka. |
+| Tutorial & Problem Solve / `tutorial` | Panduan bertahap dengan lima kategori pilot, ceklis, penanda waktu, peringatan K3, solusi dan verifikasi. Pilot cadangan memakai data latihan. |
+| Madevi School / `school` | Bab belajar mandiri **Pecahan Biasa** menyediakan materi, kuis dan progres per akun. Perluasan jenjang, kurikulum resmi, perlindungan anak dan kemitraan menunggu keputusan. |
+| Madevi Shop / `shop` | Katalog afiliasi untuk menemukan produk dan membeli di toko luar. Sumber harga, deskripsi dan foto bergantung pada izin/lisensi dan ketentuan mitra. Halaman katalog dan editor produk afiliasi sudah tersedia. Produk pertama menunggu sumber berizin. Pembelian berlangsung di toko mitra. |
+| Tools & Equipment / `tools` | Konverter panjang berjalan di browser dengan faktor, rumus, presisi dan contoh hasil. Perluasan ke simulator dan utilitas mengikuti kebutuhan per alat. |
+| Madevi Services / `services` | Jasa seperti desain, digital printing, undangan online dan konsultasi. Pilot lokal identitas visual menyediakan brief, penawaran, persetujuan dan penyerahan berkas privat. Paket publik dan pembayaran menunggu keputusan Ade. |
+| Madevi Line / `line` | Tetap tertutup saat peluncuran awal. Pilot lokal mencakup profil, visibilitas, pertemanan, blokir dan laporan. Feed, pesan dan moderasi lanjutan menunggu keputusan keselamatan, privasi, dan retensi. |
 
 | Pengguna | Akses saat ini |
 | --- | --- |

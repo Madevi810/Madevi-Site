@@ -1,0 +1,32 @@
+{
+  "space":"tutorial",
+  "type":"structured_tutorial",
+  "slug":"cadangkan-folder-latihan",
+  "title":"Cadangkan Folder Latihan ke Drive Eksternal",
+  "metadata":{
+    "category":"keterampilan-digital",
+    "difficulty":"easy",
+    "description":"Salin folder uji ke drive terpisah dan periksa hasilnya dengan pemulihan ke lokasi kosong.",
+    "sources":[
+      {"title":"CISA — Data Backup Options","url":"https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf"},
+      {"title":"Microsoft — Backup and restore with File History","url":"https://support.microsoft.com/en-us/windows/experience/backup-recovery/backup-and-restore-with-file-history"},
+      {"title":"Apple — Restore items backed up with Time Machine","url":"https://support.apple.com/en-au/guide/mac-help/mh11422/mac"}
+    ]
+  },
+  "body":{
+    "format":"tutorial.v1",
+    "symptoms":"Folder latihan hanya tersedia pada komputer yang sedang dipakai. Jika folder terhapus atau perangkat berhenti berfungsi, kamu memerlukan salinan yang bisa dibuka dari tempat lain.",
+    "tools":[
+      {"id":"d125dc7a-6764-4ccb-a68f-0a7e75011324","text":"Komputer dengan pengelola berkas"},
+      {"id":"76a10447-0153-4031-b5e8-19fed9872381","text":"Drive eksternal dengan ruang kosong yang cukup"},
+      {"id":"29c02e41-db2d-4294-958b-3d500dfa4b36","text":"Folder Latihan berisi catatan.txt dan contoh.txt dengan teks latihan"}
+    ],
+    "steps":[
+      {"id":"6979f424-a2d7-498b-8e88-a349e61fffb6","text":"Buka folder Latihan dan catat nama serta jumlah file yang akan disalin.","minutes":2,"warning":"Gunakan berkas latihan yang bebas data pribadi. Jika drive atau kabel rusak, hentikan penggunaan dan minta bantuan."},
+      {"id":"b58b5c1e-3b08-4e6c-98fa-5a7b2ac346a8","text":"Sambungkan drive eksternal. Buat folder bertanggal di drive itu dan gunakan perintah Salin untuk menempatkan folder Latihan di dalamnya.","minutes":3,"warning":"Periksa nama drive dan ruang kosong. Hentikan jika sistem meminta format atau penggantian berkas yang sudah ada."},
+      {"id":"6aaab45a-290a-44fd-bc41-903f6766ad6e","text":"Tunggu penyalinan selesai. Buka file pada drive dan cocokkan dengan catatan. Salin cadangan ke folder Uji-Pulih yang baru dan kosong di komputer.","minutes":4,"warning":"Biarkan drive tersambung hingga penyalinan selesai. Gunakan perintah keluarkan drive setelah pemeriksaan."}
+    ],
+    "solutions":"Untuk ruang yang kurang, pilih drive lain dengan kapasitas cukup. Jika file pada cadangan gagal dibuka, ulangi penyalinan ke folder bertanggal yang baru lalu periksa kembali. Simpan folder sumber selama pengujian.",
+    "verification":"Pastikan folder sumber, cadangan, dan Uji-Pulih memuat dua nama file yang sama. Buka kedua file dari Uji-Pulih dan bandingkan teksnya dengan sumber. Catat tanggal dan penyimpanan yang diperiksa. Ulangi setelah menambah berkas ke folder latihan."
+  }
+}

@@ -31,11 +31,21 @@ if (issues.length) {
           AND NOT has_table_privilege(current_user,'public.madevi_audit','TRUNCATE')
           AND NOT has_column_privilege(current_user,'public."user"','madeviRole','UPDATE')
           AND NOT has_column_privilege(current_user,'public.madevi_operations','status','UPDATE')
+          AND has_table_privilege(current_user,'public.madevi_totp_consumptions','INSERT')
+          AND has_table_privilege(current_user,'public.madevi_totp_consumptions','DELETE')
+          AND has_column_privilege(current_user,'public.madevi_totp_consumptions','expires_at','UPDATE')
+          AND has_table_privilege(current_user,'public.madevi_school_progress','INSERT')
+          AND has_column_privilege(current_user,'public.madevi_school_progress','best_score','UPDATE')
+          AND has_column_privilege(current_user,'public.madevi_school_progress','attempts','UPDATE')
+          AND NOT has_table_privilege(current_user,'public.madevi_line_members','INSERT')
+          AND has_column_privilege(current_user,'public.madevi_service_orders','version','UPDATE')
+          AND has_table_privilege(current_user,'public.madevi_service_order_events','INSERT')
+          AND NOT has_table_privilege(current_user,'public.madevi_service_order_events','UPDATE')
           AS restricted`);
         if(!rows[0]?.restricted) {
           process.exitCode=1;
-          console.error("Role web masih memiliki hak berlebihan atau belum dapat menambah audit. Terapkan contoh role setelah migrasi.");
-        } else console.log("Role web: pembatasan skema, audit dan status operasi terverifikasi.");
+          console.error("Hak role web untuk skema, audit, operasi, MFA atau ruang tidak sesuai. Terapkan contoh role setelah migrasi.");
+        } else console.log("Role web: hak skema, audit, operasi, MFA dan ruang terverifikasi.");
       }
     }
   } catch {

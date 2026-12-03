@@ -1,5 +1,9 @@
 export function isDemoAllowed(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.MADEVI_ENV !== "dev" || env.MADEVI_DEMO_MODE !== "true" ||
+  return env.MADEVI_DEMO_MODE==="true" && isLocalDevelopment(env);
+}
+
+export function isLocalDevelopment(env: NodeJS.ProcessEnv=process.env):boolean {
+  if (env.MADEVI_ENV !== "dev" ||
       (env.NODE_ENV && env.NODE_ENV !== "development") || env.TRUST_PROXY_HEADERS === "true") return false;
   try {
     const origin = new URL(env.BETTER_AUTH_URL || "");

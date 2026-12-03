@@ -11,7 +11,7 @@ async function handleGET() {
   try {
     const [users,content,reports,audit,usage,events,latest,readiness,jobs,worker]=await Promise.all([
       pool.query(`SELECT ${accountStatus} AS status,count(*)::int AS count FROM "user" u GROUP BY 1`),
-      pool.query("SELECT space,CASE WHEN deleted_at IS NULL THEN workflow_status ELSE 'trash' END AS status,count(*)::int AS count,count(*) FILTER (WHERE deleted_at IS NULL AND published_revision IS NOT NULL AND workflow_status<>'archived')::int AS visible FROM madevi_content GROUP BY 1,2"),
+      pool.query("SELECT space,CASE WHEN deleted_at IS NULL THEN workflow_status ELSE 'trash' END AS status,count(*)::int AS count,count(*) FILTER (WHERE space<>'line' AND deleted_at IS NULL AND published_revision IS NOT NULL AND workflow_status<>'archived')::int AS visible FROM madevi_content GROUP BY 1,2"),
       pool.query("SELECT status,count(*)::int AS count FROM madevi_reports GROUP BY status"),
       pool.query("SELECT action,outcome,actor_id,target_id,created_at FROM madevi_audit ORDER BY created_at DESC,id DESC LIMIT 20"),
       pool.query("SELECT NULL::text AS database_bytes,(SELECT coalesce(sum(octet_length(data)),0)::text FROM madevi_library) AS library_bytes").then(async result=>{

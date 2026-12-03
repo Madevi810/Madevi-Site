@@ -55,6 +55,10 @@ Pada instalasi Node langsung, perintah ekuivalen adalah `npm run db:migrate`, `n
 
 Migrasi menampilkan `Migrasi selesai.` jika skema telah dicatat. `check:ready` menampilkan tujuan host/database tanpa password, status skema, batas hak role web, dan status integrasi opsional. Exit 1 berarti ada pengaturan atau probe yang gagal. SMTP kosong dilaporkan belum aktif. SMTP yang terisi diperiksa koneksi/autentikasinya tanpa mengirim email. Google terisi hanya menunjukkan konfigurasi ada. Verifikasi header dan akses origin tetap perlu dilakukan dari jaringan tujuan.
 
+Terapkan hak role terbaru setelah migrasi School dan Line. Pertahankan `MADEVI_LINE_PILOT=false` pada konfigurasi target. Staging dan produksi menutup rute komunitas, termasuk ketika flag pilot keliru diisi. [Batas pilot lokal](pilot-ruang.md#f5--madevi-line)
+
+Terapkan hak role setelah migrasi Services. Pilot pemesanan hanya tersedia dalam uji development loopback. Tetapkan paket jasa dan kebijakan berkas sebelum membuka layanan. [Pilot Services](pilot-services.md)
+
 ## 5. Jalankan staging, uji fitur, dan putuskan promosi
 
 1. Dari root jalankan `docker compose up -d madevi` dengan opsi lingkungan yang tepat. Pasang Caddy dan periksa DNS, HTTPS serta port aplikasi yang hanya mendengarkan lokal. Pastikan `/api/health/live` dan `/api/health/ready` memberi HTTP 200 dari origin.
