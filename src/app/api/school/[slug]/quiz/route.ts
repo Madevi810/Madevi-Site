@@ -22,13 +22,13 @@ async function takeQuiz(request:Request,{params}:Context) {
   const {slug}=await params;
   if(!contentSlug.safeParse(slug).success)return failure("Bab tidak ditemukan.",404);
   const account=await currentAccount();
-  if(!account)return failure("Masuk untuk mengirim kuis.",401);
+  if(!account)return failure("Masuk untuk mengirim latihan.",401);
   const input=quizInput.safeParse(await bodyJson(request).catch(()=>null));
   if(!input.success)return failure("Jawab lima soal dengan pilihan yang tersedia.",400);
-  if(!await consumeRateLimit(`school:${rateHash(account.row.id)}`,20))return failure("Tunggu sebelum mencoba kuis lagi.",429);
+  if(!await consumeRateLimit(`school:${rateHash(account.row.id)}`,20))return failure("Tunggu sebelum mencoba latihan lagi.",429);
   const outcome=await submitSchoolQuiz(account.row.id,slug,input.data.revision,input.data.answers);
   if(outcome.status===404)return failure("Bab tidak ditemukan.",404);
-  if(outcome.status===409)return failure("Kuis sudah berubah. Muat ulang bab ini.",409);
+  if(outcome.status===409)return failure("Latihan sudah berubah. Muat ulang bab ini.",409);
   return Response.json(outcome.result,{headers:cache});
 }
 

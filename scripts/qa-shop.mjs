@@ -60,20 +60,72 @@ export async function verifyShopUI({browser,origin,adminCookie,image,screenshotD
     await editor.getByLabel("Teks alternatif foto",{exact:true}).fill(imageAlt);
     await editor.getByLabel("Sumber dan atribusi foto",{exact:true}).fill("Ilustrasi sintetis Madevi untuk uji lokal.");
     await editor.getByRole("checkbox",{name:/Foto dan deskripsi/}).check();
-    const response=admin.waitForResponse(value=>value.url().endsWith("/api/admin/media")&&value.request().method()==="POST");
+    const list=await (await admin.request.get(origin+"/api/admin/content?space=shop")).json();
+    const item=list.items.find(entry=>entry.slug===slug);
+    const draftApi=origin+`/api/admin/content/${item.id}`;
+    const detail=await (await admin.request.get(draftApi)).json();
+    const competing=await admin.request.patch(draftApi,{headers:{origin},data:{
+      title,body:{...detail.revision.body,merchant:"Toko dari revisi lain"},
+      metadata:detail.revision.metadata,expectedRevision:1,
+    }});
+    assert.equal(competing.status(),200);
+
+    let mediaId;
+    let uploads=0;
+    const mediaApi=origin+"/api/admin/media";
+    await admin.route(mediaApi,async route=>{
+      if(route.request().method()!=="POST") return route.fallback();
+      const uploaded=await route.fetch();
+      uploads++;
+      if(uploads===1) {
+        assert.equal(uploaded.status(),201);
+        mediaId=(await uploaded.json()).id;
+        await route.abort("failed");
+      } else {
+        assert.equal(uploaded.status(),200);
+        assert.equal((await uploaded.json()).id,mediaId);
+        await route.fulfill({response:uploaded});
+      }
+    });
     await editor.getByRole("button",{name:"Simpan revisi"}).click();
-    const uploaded=await response;
-    assert.equal(uploaded.status(),201);
-    const {id:mediaId}=await uploaded.json();
+    await editor.getByText(/dengan ID yang sama/).waitFor();
     const photoPath=`/api/media/${mediaId}`;
-    await row.getByText("shop · draft · revisi 2",{exact:true}).waitFor();
+    assert.equal((await page.request.get(origin+photoPath)).status(),404);
+    await editor.getByRole("button",{name:"Simpan revisi"}).click();
+    await editor.getByRole("heading",{name:"Periksa revisi yang lebih baru"}).waitFor();
+    await editor.getByText(/Foto sudah ada di pustaka. Draf belum tersimpan/).waitFor();
+    assert.equal(await editor.getByLabel("Toko mitra",{exact:true}).inputValue(),"Toko Uji");
+    assert.equal(await editor.getByLabel("ID foto dari pustaka (opsional)",{exact:true}).inputValue(),mediaId);
+    await editor.getByRole("button",{name:"Lihat revisi terbaru"}).click();
+    await editor.getByRole("heading",{name:`Revisi 2 · ${title}`}).waitFor();
+    if(screenshotDirectory){
+      await editor.getByRole("heading",{name:"Periksa revisi yang lebih baru"}).scrollIntoViewIfNeeded();
+      await admin.screenshot({path:join(screenshotDirectory,"shop-pemulihan-foto.png"),animations:"disabled"});
+    }
+    await editor.getByRole("button",{name:"Pakai revisi 2 sebagai dasar"}).click();
+    const requestId="qa-shop-editorial-unavailable";
+    await admin.route(draftApi,async route=>{
+      if(route.request().method()!=="PATCH") return route.fallback();
+      await route.fulfill({status:503,headers:{"x-request-id":requestId},json:{
+        error:{code:"UNAVAILABLE",message:"Penyimpanan sementara belum tersedia."},requestId,
+      }});
+    },{times:1});
+    await editor.getByRole("button",{name:"Simpan revisi"}).click();
+    await admin.getByText(new RegExp(requestId)).waitFor();
+    assert.equal(await editor.getByLabel("ID foto dari pustaka (opsional)",{exact:true}).inputValue(),mediaId);
+    assert.equal((await page.request.get(origin+photoPath)).status(),404);
+    await editor.getByRole("button",{name:"Simpan revisi"}).click();
+    await row.getByText("shop · draft · revisi 3",{exact:true}).waitFor();
+    assert.equal(uploads,2);
+    const library=await (await admin.request.get(mediaApi)).json();
+    assert.equal(library.items.filter(entry=>entry.name===title).length,1);
     assert.equal((await page.request.get(origin+photoPath)).status(),404);
 
     async function publish(revision) {
       for(const action of ["Ajukan","Setujui","Terbitkan"])await row.getByRole("button",{name:action,exact:true}).click();
       await row.getByText(`shop · published · revisi ${revision}`,{exact:true}).waitFor();
     }
-    await publish(2);
+    await publish(3);
     await page.goto(origin+shop);
     await page.getByRole("img",{name:imageAlt}).waitFor();
     await page.getByLabel("Kategori",{exact:true}).selectOption("produk-edukasi");
@@ -98,11 +150,11 @@ export async function verifyShopUI({browser,origin,adminCookie,image,screenshotD
     await editor.getByLabel("Status tautan",{exact:true}).selectOption("unavailable");
     await editor.getByLabel("Tanggal pemeriksaan",{exact:true}).fill("2020-01-01");
     await editor.getByRole("button",{name:"Simpan revisi"}).click();
-    await row.getByText("shop · draft · revisi 3",{exact:true}).waitFor();
+    await row.getByText("shop · draft · revisi 4",{exact:true}).waitFor();
     const stillPublic=await (await page.request.get(origin+apiPath)).json();
     assert.equal(stillPublic.body.linkState,"active");
-    assert.equal(stillPublic.revision,2);
-    await publish(3);
+    assert.equal(stillPublic.revision,3);
+    await publish(4);
     await page.reload();
     await page.getByText("Tautan toko sementara tidak tersedia.",{exact:true}).waitFor();
     await page.getByText("Cek harga terbaru di toko mitra.",{exact:true}).waitFor();
@@ -110,7 +162,7 @@ export async function verifyShopUI({browser,origin,adminCookie,image,screenshotD
     assert.equal(await page.getByText(/45\.000/).count(),0);
     admin.once("dialog",dialog=>dialog.accept());
     await row.getByRole("button",{name:"Arsipkan",exact:true}).click();
-    await row.getByText("shop · archived · revisi 3",{exact:true}).waitFor();
+    await row.getByText("shop · archived · revisi 4",{exact:true}).waitFor();
     await page.goto(origin+shop);
     await page.getByRole("heading",{name:"Katalog belum tersedia"}).waitFor();
     assert.equal((await page.request.get(origin+productPath)).status(),404);
@@ -118,7 +170,7 @@ export async function verifyShopUI({browser,origin,adminCookie,image,screenshotD
     const after=await (await page.request.get(origin+`/api/content?space=shop&q=${encodeURIComponent(title)}`)).json();
     assert.equal(after.total,0);
 
-    console.log("F7 Chromium lulus: katalog kosong, draf, unggah foto, publikasi, filter, tautan sponsor, harga kedaluwarsa, status tautan dan arsip.");
+    console.log("F7 Chromium lulus: katalog kosong, satu objek foto saat ulang unggah, pemulihan draf 409/503, izin media, publikasi, filter, tautan sponsor dan arsip.");
   } finally {
     await Promise.all([publicContext.close(),owner.close()]);
   }

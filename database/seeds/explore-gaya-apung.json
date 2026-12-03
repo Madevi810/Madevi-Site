@@ -1,0 +1,45 @@
+{
+  "space": "explore",
+  "type": "explore_article",
+  "slug": "mengapa-benda-terapung-atau-tenggelam",
+  "title": "Mengapa Benda Terapung atau Tenggelam?",
+  "body": {
+    "format": "explore.v1",
+    "concept": [
+      "Sebuah kapal baja bisa terapung meskipun sepotong baja padat tenggelam. Untuk menjelaskan keduanya, perhatikan berat benda dan volume air yang disingkirkan saat benda masuk ke air. Air memberi dorongan ke atas yang disebut gaya apung. Pada benda yang diam mengambang, dorongan itu sama besar dengan beratnya. Pada benda yang seluruhnya tercelup dan mendapat dorongan lebih kecil daripada beratnya, resultan gaya mengarah ke bawah sehingga benda mulai tenggelam.",
+      "Tekanan air bertambah dengan kedalaman. Bayangkan sebuah balok sepenuhnya berada di bawah permukaan air yang tenang. Air menekan permukaan bawah balok lebih kuat daripada permukaan atasnya karena bagian bawah lebih dalam. Pada balok dengan sisi tegak, tekanan dari sisi-sisi yang berhadapan saling menyeimbangkan. Selisih antara dorongan bawah dan atas menghasilkan gaya apung. Untuk bentuk melengkung, arah tekanan di setiap titik mengikuti permukaan benda, dan hasil penjumlahan gaya tetap mengarah ke atas.",
+      "Prinsip Archimedes menyatakan bahwa besar gaya apung sama dengan berat fluida yang dipindahkan. Dalam air yang massa jenisnya seragam, rumusnya adalah F = ρ × g × V. Huruf ρ menyatakan massa jenis air dalam kilogram per meter kubik, g adalah percepatan gravitasi dalam meter per detik kuadrat, dan V adalah volume air yang dipindahkan dalam meter kubik. Hasilnya dalam newton. Bagi balok yang terapung sebagian, V hanya mencakup volume bagian yang berada di bawah permukaan.",
+      "Massa jenis adalah massa per volume. Untuk benda padat yang tenggelam tanpa menyentuh dasar, volume air yang dipindahkan sama dengan volume seluruh benda yang tercelup. Karena berat benda dan berat air sama-sama bergantung pada gravitasi, membandingkan massa jenis memberi cara cepat untuk memprediksi arah resultan gaya. Benda yang massa jenis rata-ratanya lebih kecil dari air dapat terapung. Bila keduanya sama dan benda tercelup seluruhnya dalam air tenang, berat serta gaya apung seimbang dan benda dapat melayang."
+    ],
+    "purpose": [
+      "Hubungan itu membantu menjelaskan cara kapal membawa muatan. Lambung yang lebar dan berongga menampung udara. Bila massa kapal, udara di dalamnya, dan muatan dibagi dengan volume luar yang dapat menyingkirkan air, massa jenis rata-ratanya bisa cukup rendah untuk terapung. Setelah muatan ditambah, kapal turun lebih dalam. Bagian lambung yang tercelup bertambah sehingga kapal memindahkan air lebih banyak sampai gaya apung menyeimbangkan berat baru. Kapal perlu ruang aman antara permukaan air dan bukaan lambung.",
+      "Gaya apung juga menjelaskan mengapa benda yang diangkat di dalam kolam terasa lebih ringan. Jika sebuah benda digantung pada timbangan pegas, timbangan menunjukkan tegangan tali. Saat benda tercelup tanpa menyentuh dasar, air ikut menopang sebagian bebannya sehingga tegangan tali berkurang. Massa benda dan gaya gravitasi yang bekerja padanya tetap sama. Selisih antara pembacaan timbangan di udara dan di air dapat digunakan untuk memperkirakan gaya apung, dengan mengabaikan gaya apung udara yang jauh lebih kecil.",
+      "Massa jenis air berubah mengikuti suhu dan jumlah zat terlarut. Air laut pada umumnya lebih rapat daripada air tawar. Kapal yang sama dengan muatan tetap memerlukan volume perpindahan air lebih kecil di air yang lebih rapat. Karena itu, banyaknya lambung yang terbenam dapat berbeda saat kapal berpindah dari laut ke sungai. Dalam perhitungan dasar, air tawar sering dibulatkan menjadi 1.000 kilogram per meter kubik. Ukuran nyata bisa berbeda dan perlu mengikuti kondisi pengukuran."
+    ],
+    "examples": [
+      "Misalkan sebuah balok berongga bervolume dua liter dengan massa satu kilogram diletakkan perlahan di air tawar. Untuk mengimbangi berat satu kilogram, balok harus memindahkan satu kilogram air. Pada massa jenis satu kilogram per liter, volume itu adalah satu liter. Jadi kira-kira separuh volume balok tercelup bila air tenang, balok kedap air, dan massa jenis air sesuai pembulatan tersebut. Jika setengah kilogram muatan ditaruh dengan posisi seimbang, bagian yang tercelup bertambah menjadi sekitar satu setengah liter.",
+      "Bandingkan dengan balok padat bervolume dua liter dan bermassa tiga kilogram. Ketika seluruhnya tercelup, balok ini hanya dapat memindahkan dua liter air, setara sekitar dua kilogram air tawar. Beratnya lebih besar daripada dorongan maksimum tersebut. Balok bergerak turun sampai ditopang dasar atau diberi gaya lain. Saat berada di dasar, gaya dari dasar ikut menentukan keseimbangan. Menyebut semua gaya yang bekerja membantu menjelaskan mengapa benda yang tenggelam akhirnya bisa diam.",
+      "Percobaan telur dalam air tawar dan air garam memberi cara untuk mengubah satu bagian dari perbandingan. Telurnya tetap sama, sedangkan garam yang larut meningkatkan massa jenis air. Jika air garam dibuat cukup rapat, telur dapat terapung setelah sebelumnya tenggelam. Catat perlakuan mana yang membuat telur lebih tinggi dan gunakan gelas serta telur yang sama saat membandingkan hasil. Besarnya perubahan tidak selalu sama karena massa jenis telur, kadar garam, dan suhu air dapat berbeda.",
+      "Saat menafsirkan pengamatan, pisahkan pertanyaan apakah benda mengapung dari pertanyaan apakah benda stabil. Prinsip Archimedes membantu menghitung seberapa banyak air perlu dipindahkan. Kestabilan juga bergantung pada bentuk benda dan letak muatan. Sebuah wadah ringan dapat terapung lalu miring ketika beban ditaruh di satu sisi. Untuk membaca contoh baru, mulai dengan memperkirakan berat benda, cari volume air yang dapat dipindahkan, lalu periksa apakah bentuk dan keadaan benda berubah selama percobaan."
+    ]
+  },
+  "metadata": {
+    "category": "fisika",
+    "description": "Pelajari gaya apung, massa jenis, dan volume air yang dipindahkan melalui contoh kapal, balok, dan telur dalam air garam.",
+    "tags": ["gaya-apung", "massa-jenis", "archimedes"],
+    "sources": [
+      {
+        "title": "OpenStax University Physics Volume 1 — Archimedes’ Principle and Buoyancy",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy"
+      },
+      {
+        "title": "USGS Water Science School — Water Density",
+        "url": "https://www.usgs.gov/water-science-school/science/water-density"
+      },
+      {
+        "title": "NOAA — Learning Lesson: Salt 'n Lighter",
+        "url": "https://www.noaa.gov/ocean/ll-eggs"
+      }
+    ]
+  }
+}

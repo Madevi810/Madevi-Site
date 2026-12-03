@@ -13,6 +13,7 @@ import { Pool } from "pg";
 import sharp from "sharp";
 import { verifyShopUI } from "./qa-shop.mjs";
 import explorePilot from "../database/seeds/explore-fotosintesis.json" with {type:"json"};
+import schoolPilot from "../database/seeds/school-pecahan.json" with {type:"json"};
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const loopback = "127.0.0.1";
@@ -22,7 +23,11 @@ const imageNames = [
 const exploreImages = ["explore-desktop.png","explore-ponsel.png","explore-editor.png"];
 const exploreOnly = process.argv.includes("--explore-only");
 const shopOnly = process.argv.includes("--shop-only");
-const shopImages = ["shop-katalog-kosong.png", "shop-editor.png"];
+const auditOnly = process.argv.includes("--editorial-audit-only");
+const schoolOnly = process.argv.includes("--school-practice-only");
+const shopImages = ["shop-katalog-kosong.png", "shop-editor.png","shop-pemulihan-foto.png"];
+const tutorialImages = ["tutorial-editor-k3.png","tutorial-batas-editor.png"];
+const schoolImage = "school-hasil-kuis.png";
 
 async function listen(server) {
   server.listen(0, loopback);
@@ -62,6 +67,7 @@ async function openPage(browser, origin, viewport, mobile = false) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
+  page.setDefaultNavigationTimeout(45000);
   return page;
 }
 
@@ -147,7 +153,7 @@ try {
   const desktopSize = { width: 1440, height: 900 };
   const desktop = await openPage(browser, origin, desktopSize);
   const mobile = await openPage(browser, origin, { width: 390, height: 844 }, true);
-  if (!exploreOnly && !shopOnly) {
+  if (!exploreOnly && !shopOnly && !auditOnly && !schoolOnly) {
     for (const [page, filename] of [[desktop, imageNames[0]], [mobile, imageNames[1]]]) {
       await page.goto(origin);
       await page.getByRole("heading", { level: 1 }).waitFor();
@@ -191,7 +197,7 @@ try {
   await admin.getByRole("button",{name:"Aktifkan"}).click();
   await admin.getByRole("heading", { name: "Dashboard" }).waitFor();
   await admin.getByText("Terhubung", { exact: true }).waitFor();
-  if (!exploreOnly && !shopOnly) {
+  if (!exploreOnly && !shopOnly && !auditOnly && !schoolOnly) {
     await capture(admin, directory, imageNames[4]);
     await admin.goto(`${origin}/admin?panel=system`);
     await admin.getByRole("heading",{name:"Database & Pemulihan",exact:true}).waitFor();
@@ -203,6 +209,45 @@ try {
     const adminCookie = (await admin.context().cookies(origin)).map(({name,value})=>`${name}=${value}`).join("; ");
     const image = await sharp({create:{width:32,height:32,channels:3,background:"#ac8374"}}).png().toBuffer();
     await verifyShopUI({browser,origin,adminCookie,image,screenshotDirectory:directory});
+  } else if(auditOnly||schoolOnly) {
+    if(auditOnly) {
+      await admin.goto(`${origin}/admin?panel=content&room=tutorial`);
+      await admin.getByLabel("Topik perlu tinjauan keselamatan").check();
+      const stop=admin.getByLabel("Kapan pembaca harus berhenti");
+      await stop.fill("Hentikan latihan jika kartu warna belum lengkap.");
+      await admin.getByRole("group",{name:"Tinjauan K3"}).scrollIntoViewIfNeeded();
+      await capture(admin,directory,tutorialImages[0]);
+      await admin.locator("#editorial-budget").scrollIntoViewIfNeeded();
+      await capture(admin,directory,tutorialImages[1]);
+    }
+    const contentApi=`${origin}/api/admin/content`;
+    const created=await admin.request.post(contentApi,{headers:{origin},data:schoolPilot});
+    assert.equal(created.status(),201);
+    const chapter=await created.json();
+    for(const action of ["submit","approve","publish"]){
+      const response=await admin.request.post(`${contentApi}/${chapter.id}`,{headers:{origin},data:{action,expectedRevision:chapter.revision}});
+      assert.equal(response.status(),200);
+    }
+    const learner=await mobile.request.post(`${origin}/api/auth/sign-in/username`,{
+      headers:{origin},data:{username:"madevi-user",password},
+    });
+    assert.equal(learner.status(),200,"Login peserta screenshot School gagal");
+    await mobile.goto(`${origin}/baca/school/${schoolPilot.slug}`);
+    for(const [index,{answer}] of schoolPilot.body.questions.entries()){
+      await mobile.getByRole("group",{name:new RegExp(`^${index+1}\\.`)}).getByRole("radio").nth(answer).check();
+    }
+    await mobile.getByRole("button",{name:"Kirim jawaban"}).click();
+    await mobile.getByText(/Skor latihan terbaik 5\/5 · Target latihan tercapai/).waitFor();
+    await mobile.getByRole("heading",{name:"Hasil latihan 5/5"}).evaluate(heading=>{
+      heading.parentElement.scrollIntoView({block:"start"});
+    });
+    await capture(mobile,directory,schoolImage);
+
+    if(auditOnly) {
+      const adminCookie=(await admin.context().cookies(origin)).map(({name,value})=>`${name}=${value}`).join("; ");
+      const image=await sharp({create:{width:32,height:32,channels:3,background:"#ac8374"}}).png().toBuffer();
+      await verifyShopUI({browser,origin,adminCookie,image,screenshotDirectory:directory});
+    }
   } else {
     const contentApi = `${origin}/api/admin/content`;
     const created = await admin.request.post(contentApi,{headers:{origin},data:explorePilot});
@@ -226,7 +271,8 @@ try {
 
   const output = join(root, "docs", "screenshots");
   await mkdir(output, { recursive: true });
-  const selectedImages = shopOnly ? shopImages : exploreOnly ? exploreImages : [...imageNames,...exploreImages];
+  const selectedImages = shopOnly ? shopImages : auditOnly ? [...tutorialImages,schoolImage,...shopImages.slice(1)] :
+    schoolOnly ? [schoolImage] : exploreOnly ? exploreImages : [...imageNames,...exploreImages];
   for (const name of selectedImages) await copyFile(join(directory, name), join(output, name));
   console.log(`Screenshot lokal selesai: ${selectedImages.join(", ")}`);
 } finally {

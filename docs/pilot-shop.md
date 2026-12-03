@@ -16,6 +16,8 @@ Pengunjung mencari produk, melihat foto, deskripsi, toko dan waktu pemeriksaan, 
 4. Pilih **Simpan draf**. Foto baru diunggah ke pustaka saat draf disimpan. Buka **Revisi dan pratinjau**, periksa tampilan serta tujuan tautan, lalu pilih **Ajukan**, **Setujui**, dan **Terbitkan**.
 5. Saat tautan rusak, buat revisi dengan status **Sementara tidak tersedia**, lalu terbitkan revisi itu untuk menyembunyikan tombol toko. Pilih **Arsipkan** untuk menarik produk dari katalog, pencarian, dan akses foto publik yang hanya terkait produk tersebut.
 
+Jika unggahan selesai tetapi draf gagal, editor mempertahankan ID foto dan menampilkan statusnya. Ulangi simpan dengan editor terbuka untuk memakai ID yang sama, termasuk jika hasil unggahan sebelumnya belum pasti. Jika ada konflik, lihat revisi terbaru, tinjau perbedaan, dan pilih revisi dasar sebelum menggabungkan isian. Gunakan pustaka untuk memakai kembali foto atau menghapus foto yang bebas dari referensi. [Pemulihan dari panel](admin.md#katalog-madevi-shop)
+
 ## 4. Data
 
 Jenis `shop_product` memakai format `shop.v1` pada badan revisi dan satu foto pada `metadata.mediaIds`. Harga indikatif berlaku selama tujuh hari kalender dari tanggal pemeriksaan dalam zona Asia/Jakarta. Harga kosong atau kedaluwarsa menampilkan arahan untuk mengecek toko mitra. Tautan eksternal memakai HTTPS dan `rel="sponsored noopener noreferrer"`. Aplikasi membuat tautan biasa dan tidak meminta data produk ke toko mitra dari server.

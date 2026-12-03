@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { adminJson, adminRequest, localDate, splitLines, useAdminData } from "./admin-data";
+import { AdminRequestError, adminJson, adminRequest, localDate, splitLines, useAdminData } from "./admin-data";
 import { TutorialEditor, TutorialReading } from "./tutorial";
 import { ChapterEditor,ChapterText } from "./school";
 import { chapterBody,emptyChapter,publicChapter,schoolType } from "@/lib/school";
-import { difficulties, emptyTutorial, tutorialBody, tutorialCategories, tutorialType } from "@/lib/tutorial";
+import { difficulties, emptyTutorial, tutorialBody, tutorialCategories, tutorialNeedsSafetyReview, tutorialType } from "@/lib/tutorial";
+import { editorialLimits,editorialSizeIssue,measureEditorial } from "@/lib/editorial-size";
 import { ExploreArticleSections } from "./explore-article";
 import { rooms } from "@/lib/rooms";
 import { ShopProductEditor } from "./admin-shop-product";
@@ -35,10 +36,19 @@ type ResponseData = {
     message?: string;
   };
 };
+type LatestContent = Pick<Item,"latest_revision"|"workflow_status"> & {
+  revision: {title:string;body:unknown;metadata:Record<string,unknown>};
+};
 const emptyExploreText = { concept:"", purpose:"", examples:"" };
 
 function splitParagraphs(text:string) {
   return text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean);
+}
+
+function needsK3(row:Item) {
+  if (row.type!==tutorialType) return false;
+  const parsed=tutorialBody.safeParse(row.body);
+  return parsed.success&&tutorialNeedsSafetyReview(parsed.data,typeof row.metadata.category==="string"?row.metadata.category:undefined);
 }
 
 export function AdminContent({room}: {room?:string}) {
@@ -74,6 +84,11 @@ export function AdminContent({room}: {room?:string}) {
   const [chapter,setChapter]=useState(emptyChapter);
   const [shopProduct,setShopProduct]=useState(emptyShopProduct);
   const shopUpload=useRef<{file:File;id:string;name:string}|null>(null);
+  const [photo,setPhoto]=useState<File|null>(null);
+  const [storedPhoto,setStoredPhoto]=useState("");
+  const [conflict,setConflict]=useState(false);
+  const [latest,setLatest]=useState<LatestContent|null>(null);
+  const limitsAlert=useRef<HTMLParagraphElement>(null);
   const [difficulty,setDifficulty]=useState("");
   const isTutorial=space==="tutorial" && type===tutorialType;
   const isSchool=space==="school" && type===schoolType;
@@ -85,6 +100,28 @@ export function AdminContent({room}: {room?:string}) {
     purpose:splitParagraphs(exploreText.purpose),
     examples:splitParagraphs(exploreText.examples),
   } : null;
+  const product=isShop?shopProductBody.safeParse(shopProduct):null;
+  const revisionBody=product?.success?product.data:isShop?shopProduct:
+    isSchool?chapter:isTutorial?tutorial:exploreBody??{blocks:splitParagraphs(body)};
+  function payload(mediaIds:string[]) {
+    const metadata={...edit?.metadata,category:category.trim()||undefined,tags:tags.split(",").map(x=>x.trim()).filter(Boolean),
+      description:isShop?undefined:description,...(isTutorial?{difficulty:difficulty||undefined}:{}),
+      sources:isShop?undefined:splitLines(sources).map(line=>{const [title,url]=line.split(" | ");return {title,url};}),mediaIds};
+    return edit?{title,body:revisionBody,metadata,expectedRevision:edit.latest_revision}:{space,type,slug,title,body:revisionBody,metadata};
+  }
+  function updateTutorialCategory(value:string) {
+    setCategory(value);
+    if(tutorial.safety) setTutorial({...tutorial,safety:{...tutorial.safety,sourcesChecked:false}});
+  }
+  function updateSources(value:string) {
+    setSources(value);
+    if(isTutorial&&tutorial.safety?.sourcesChecked) setTutorial({...tutorial,safety:{...tutorial.safety,sourcesChecked:false}});
+  }
+  // A new photo is represented by one UUID of the same serialized length as its future ID.
+  const size=measureEditorial(payload(isShop&&photo?["00000000-0000-4000-8000-000000000000"]:splitLines(media)));
+  const sizeIssue=editorialSizeIssue(size);
+  const latestPhoto=latest&&Array.isArray(latest.revision.metadata.mediaIds)?latest.revision.metadata.mediaIds[0]:undefined;
+  const latestProduct=latest?shopProductBody.safeParse(latest.revision.body):null;
   async function load(signal?: AbortSignal) {
     setLoading(true);
     try {
@@ -112,6 +149,7 @@ export function AdminContent({room}: {room?:string}) {
     setChapter(emptyChapter);
     setShopProduct(emptyShopProduct);
     shopUpload.current=null;
+    setPhoto(null);setStoredPhoto("");setConflict(false);setLatest(null);
     setBody("");setExploreText(emptyExploreText);setTutorial(emptyTutorial);setDifficulty("");setCategory("");setTags("");setDescription("");setSources("");setMedia("");
   }
   function start(row: Item) {
@@ -120,6 +158,7 @@ export function AdminContent({room}: {room?:string}) {
     const school = row.type === schoolType ? chapterBody.safeParse(row.body) : null;
     const product = row.type === shopProductType ? shopProductBody.safeParse(row.body) : null;
     shopUpload.current=null;
+    setPhoto(null);setStoredPhoto("");setConflict(false);setLatest(null);
     if (product?.success) {
       setShopProduct(product.data);
     } else if (school?.success) {
@@ -157,17 +196,17 @@ export function AdminContent({room}: {room?:string}) {
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
+    if(sizeIssue) {limitsAlert.current?.focus();return;}
+    if(conflict) return;
     const photoField=e.currentTarget.elements.namedItem("shop-image");
     setPending(true);
     setMessage("");
+    let savingDraft=false;
     try {
       let mediaIds=splitLines(media);
-      let revisionBody:unknown=isSchool ? chapter : isTutorial ? tutorial : exploreBody ?? {blocks:splitParagraphs(body)};
       if (isShop) {
-        const product=shopProductBody.safeParse(shopProduct);
-        if (!product.success) throw Error("Periksa isian produk. Gunakan tautan afiliasi HTTPS.");
-        revisionBody=product.data;
-        const file=photoField instanceof HTMLInputElement?photoField.files?.[0]:undefined;
+        if (!product?.success) throw Error("Periksa isian produk. Gunakan tautan afiliasi HTTPS.");
+        const file=photo;
         if(file) {
           if (file.size>2_000_000||!["image/jpeg","image/png","image/webp"].includes(file.type)) throw Error("Pilih foto JPEG, PNG, atau WebP maksimal 2 MB.");
           const upload=shopUpload.current?.file===file?shopUpload.current:{file,id:crypto.randomUUID(),name:title.trim().slice(0,120)};
@@ -178,31 +217,42 @@ export function AdminContent({room}: {room?:string}) {
           if(result.mime!=="image/webp") throw Error("Pilih berkas foto yang dapat ditampilkan.");
           mediaIds=[result.id];
           setMedia(result.id);
+          setStoredPhoto(result.id);
+          setPhoto(null);
           shopUpload.current=null;
           if(photoField instanceof HTMLInputElement)photoField.value="";
         }
       }
-      const metadata={...edit?.metadata,category:category.trim()||undefined,tags:tags.split(",").map(x=>x.trim()).filter(Boolean),
-        description:isShop?undefined:description,...(isTutorial?{difficulty:difficulty||undefined}:{}),
-        sources:isShop?undefined:splitLines(sources).map(line=>{const [title,url]=line.split(" | ");return {title,url};}),mediaIds};
-      const data=edit?{title,body:revisionBody,metadata,expectedRevision:edit.latest_revision}:{space,type,slug,title,body:revisionBody,metadata};
-      const response = await fetch(edit ? `/api/admin/content/${edit.id}` : "/api/admin/content", {
+      savingDraft=true;
+      const request=measureEditorial(payload(mediaIds));
+      const issue=editorialSizeIssue(request);
+      if(issue) throw Error(issue);
+      await adminRequest(edit ? `/api/admin/content/${edit.id}` : "/api/admin/content", {
         method: edit ? "PATCH" : "POST",
         headers: {
           "content-type": "application/json"
         },
-        body: JSON.stringify(data)
+        body: request.serialized
       });
-      const result = await response.json();
-      if (!response.ok) throw Error(result.error?.message || "Konten tidak tersimpan.");
       reset();
       setMessage("Draf tersimpan.");
       await load();
     } catch (err) {
+      if(savingDraft && isShop && edit && err instanceof AdminRequestError && err.status===409) {
+        setConflict(true);setLatest(null);
+      }
       setMessage(err instanceof Error ? err.message : "Konten tidak tersimpan.");
     } finally {
       setPending(false);
     }
+  }
+  async function loadConflictingRevision() {
+    if(!edit||pending)return;
+    setPending(true);
+    try {
+      setLatest(await adminRequest<LatestContent>(`/api/admin/content/${edit.id}`));
+    } catch(error) {setMessage((error as Error).message);}
+    finally {setPending(false);}
   }
   async function trash(row: Item, action: "trash" | "restore") {
     if (action === "trash" && !window.confirm("Pindahkan konten yang diarsipkan ke tempat sampah?")) return;
@@ -229,6 +279,8 @@ export function AdminContent({room}: {room?:string}) {
   }
   async function transition(row: Item, action: string) {
     if (action === "archive" && !window.confirm("Arsipkan konten ini?")) return;
+    const safetyReviewed=action==="approve"&&needsK3(row);
+    if(safetyReviewed&&!window.confirm(`Konfirmasi tinjauan pemilik untuk revisi ${row.latest_revision}. Saya sudah memeriksa rujukan keselamatan, kondisi berhenti, dan peringatan sebelum tindakan terkait.`))return;
     setPending(true);
     setMessage("");
     try {
@@ -239,7 +291,8 @@ export function AdminContent({room}: {room?:string}) {
         },
         body: JSON.stringify({
           action,
-          expectedRevision: row.latest_revision
+          expectedRevision: row.latest_revision,
+          ...(safetyReviewed?{safetyReviewed:true}:{})
         })
       });
       const result = await response.json();
@@ -278,21 +331,21 @@ export function AdminContent({room}: {room?:string}) {
     setCategory("");
   }}><option value="text">Teks umum</option><option value={exploreArticleType}>Artikel Explore</option></select></label>}
   {space==="tutorial" && <div className={fieldLabel}><label htmlFor="tutorial-format">Format tutorial</label><select id="tutorial-format" className={inputControl} value={isTutorial?tutorialType:"article"} disabled={Boolean(edit)} onChange={event=>{setType(event.target.value);setCategory("");}}><option value="article">Teks umum</option><option value={tutorialType}>Tutorial terstruktur</option></select></div>}
-  {space==="school" && <label className={fieldLabel}>Format bab<select className={inputControl} value={isSchool?schoolType:"article"} disabled={Boolean(edit)} onChange={event=>{setType(event.target.value);setCategory("");}}><option value="article">Teks umum</option><option value={schoolType}>Bab dengan kuis</option></select></label>}
+  {space==="school" && <label className={fieldLabel}>Format bab<select className={inputControl} value={isSchool?schoolType:"article"} disabled={Boolean(edit)} onChange={event=>{setType(event.target.value);setCategory("");}}><option value="article">Teks umum</option><option value={schoolType}>Bab dengan latihan formatif</option></select></label>}
   {space==="shop" && <label className={fieldLabel}>Format katalog<select className={inputControl} value={isShop?shopProductType:"article"} disabled={Boolean(edit)||pending} onChange={event=>{
-    setType(event.target.value);setCategory("");setMedia("");shopUpload.current=null;
+    setType(event.target.value);setCategory("");setMedia("");shopUpload.current=null;setPhoto(null);setStoredPhoto("");
   }}><option value="article">Teks umum</option><option value={shopProductType}>Produk afiliasi</option></select></label>}
   {!exploreBody && !isTutorial && !isSchool && !isShop && <label className={fieldLabel}>Jenis<input className={inputControl} value={type} onChange={e=>setType(e.target.value)} pattern="[a-z][a-z0-9_-]{1,49}" disabled={Boolean(edit)} required/></label>}
   <label className={fieldLabel}>Slug<input className={inputControl} value={slug} onChange={e=>setSlug(e.target.value)} pattern="[a-z0-9]+(-[a-z0-9]+)*" disabled={Boolean(edit)} required/></label>
   <label className={fieldLabel}>{isShop?"Nama produk":"Judul"}<input className={inputControl} value={title} onChange={e=>setTitle(e.target.value)} maxLength={200} required/></label>
   {isShop ? <ShopProductEditor key={edit?.id??"new"} product={shopProduct} onChange={setShopProduct} category={category} onCategory={setCategory}
-    mediaId={media} onMediaId={setMedia} pending={pending}/> : isSchool ? <>
+    mediaId={media} onMediaId={setMedia} onPhoto={setPhoto} pending={pending}/> : isSchool ? <>
     <label className={fieldLabel}>Kategori<input className={inputControl} value={category} onChange={event=>setCategory(event.target.value)} maxLength={80}/></label>
     <ChapterEditor value={chapter} onChange={setChapter}/>
   </> : isTutorial ? <>
-    <div className={fieldLabel}><label htmlFor="tutorial-category">Kategori</label><select id="tutorial-category" className={inputControl} value={category} onChange={event=>setCategory(event.target.value)}><option value="">Pilih kategori</option>{Object.entries(tutorialCategories).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div>
+    <div className={fieldLabel}><label htmlFor="tutorial-category">Kategori</label><select id="tutorial-category" className={inputControl} value={category} onChange={event=>updateTutorialCategory(event.target.value)}><option value="">Pilih kategori</option>{Object.entries(tutorialCategories).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div>
     <div className={fieldLabel}><label htmlFor="tutorial-difficulty">Kesulitan</label><select id="tutorial-difficulty" className={inputControl} value={difficulty} onChange={event=>setDifficulty(event.target.value)}><option value="">Pilih kesulitan</option>{Object.entries(difficulties).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div>
-    <TutorialEditor value={tutorial} onChange={setTutorial}/>
+    <TutorialEditor value={tutorial} category={category} onChange={setTutorial}/>
   </> : exploreBody ? <>
     <p className="m-0 text-sm text-madevi-muted" id="explore-editor-help">{exploreWordCount(exploreBody)} kata. Untuk diajukan, isi minimal {exploreMinimumWords} kata, ringkasan, kategori, dan tiga rujukan HTTPS yang berbeda.</p>
     {exploreSections.map(({key,label})=><div key={key} className={fieldLabel}>
@@ -309,9 +362,33 @@ export function AdminContent({room}: {room?:string}) {
   </>}
   <label className={fieldLabel}>Tag, pisahkan dengan koma<input className={inputControl} value={tags} onChange={e=>setTags(e.target.value)}/></label>
   {!isShop && <><label className={fieldLabel}>Ringkasan<textarea className={textAreaControl} value={description} onChange={e=>setDescription(e.target.value)} maxLength={300}/></label>
-  <label className={fieldLabel}>Rujukan, satu per baris dengan format Judul | https://contoh.invalid<textarea className={textAreaControl} value={sources} onChange={e=>setSources(e.target.value)}/></label>
+  <label className={fieldLabel}>Rujukan, satu per baris dengan format Judul | https://contoh.invalid<textarea className={textAreaControl} value={sources} onChange={e=>updateSources(e.target.value)}/></label>
   <label className={fieldLabel}>ID media publik, satu per baris<textarea className={textAreaControl} value={media} onChange={e=>setMedia(e.target.value)}/></label></>}
-  <button className={primaryButton} disabled={pending}>{edit ? "Simpan revisi" : "Simpan draf"}</button>{edit && <button type="button" className={textButton} disabled={pending} onClick={reset}>Batal</button>}</form></section><section className={adminPanel}><h2>Daftar konten</h2>
+  <div className="space-y-2">
+    <p id="editorial-budget" className="text-sm text-madevi-muted">
+      Sisa isi {editorialLimits.body-size.body} karakter JSON · metadata {editorialLimits.metadata-size.metadata} karakter JSON · permintaan {editorialLimits.bytes-size.bytes} byte UTF-8
+    </p>
+    {sizeIssue&&<p id="editorial-limit" ref={limitsAlert} tabIndex={-1} role="status" className={statusMessage}>{sizeIssue} Kurangi bagian tersebut sebelum menyimpan.</p>}
+    {storedPhoto&&<p role="status">Foto sudah ada di pustaka. Draf belum tersimpan. ID foto <span className="break-all">{storedPhoto}</span></p>}
+    {shopUpload.current&&message&&!storedPhoto&&<p>Pilih Simpan lagi untuk memeriksa unggahan dengan ID yang sama.</p>}
+    {conflict&&edit&&<section className="rounded-lg border border-madevi-line p-3">
+      <h3>Periksa revisi yang lebih baru</h3>
+      <p>Isian dan foto Anda masih tersedia. Bandingkan dengan revisi terbaru, lalu gabungkan perubahan di formulir.</p>
+      <button className={outlineButton} type="button" disabled={pending} onClick={()=>void loadConflictingRevision()}>Lihat revisi terbaru</button>
+      {latest&&<>
+        <h4>Revisi {latest.latest_revision} · {latest.revision.title}</h4>
+        <p>Status {latest.workflow_status} · Kategori {String(latest.revision.metadata.category??"—")} · ID foto {typeof latestPhoto==="string"?latestPhoto:"—"}</p>
+        {latestProduct?.success && <ShopProductDetails product={latestProduct.data} imageId={typeof latestPhoto==="string"?latestPhoto:undefined} preview/>}
+        {["draft","published"].includes(latest.workflow_status) ? <button type="button" className={outlineButton}
+          disabled={pending} onClick={()=>{
+            setEdit({...edit,latest_revision:latest.latest_revision,metadata:latest.revision.metadata});
+            setConflict(false);setLatest(null);setMessage("Revisi dasar diperbarui. Periksa gabungan isian sebelum menyimpan.");
+          }}>Pakai revisi {latest.latest_revision} sebagai dasar</button> : <p>Selesaikan peninjauan revisi tersebut sebelum membuat draf baru.</p>}
+      </>}
+    </section>}
+  </div>
+  <button className={primaryButton} disabled={pending||conflict} aria-disabled={sizeIssue?true:undefined}
+    aria-describedby={sizeIssue?"editorial-budget editorial-limit":"editorial-budget"}>{edit ? "Simpan revisi" : "Simpan draf"}</button>{edit && <button type="button" className={textButton} disabled={pending} onClick={reset}>Batal</button>}</form></section><section className={adminPanel}><h2>Daftar konten</h2>
   <div className="grid gap-3 sm:grid-cols-2">
     <label className={fieldLabel}>Cari konten<input className={inputControl} value={filter.q} onChange={e=>setOption("q",e.target.value)} maxLength={100}/></label>
     <label className={fieldLabel}>Filter kategori<input className={inputControl} value={filter.category} onChange={e=>setOption("category",e.target.value)} maxLength={80}/></label>
@@ -319,7 +396,7 @@ export function AdminContent({room}: {room?:string}) {
     <label className={fieldLabel}>Status<select className={inputControl} value={filter.status} onChange={e=>setOption("status",e.target.value)}><option value="">Semua yang aktif atau diarsipkan</option><option value="draft">Draf</option><option value="in_review">Ditinjau</option><option value="approved">Disetujui</option><option value="published">Terbit</option><option value="archived">Arsip</option><option value="trash">Tempat sampah</option></select></label>
     <label className={fieldLabel}>Urutkan<select className={inputControl} value={filter.sort} onChange={e=>setOption("sort",e.target.value)}><option value="updated">Waktu diperbarui</option><option value="created">Waktu dibuat</option><option value="title">Judul</option></select></label>
     <label className={fieldLabel}>Arah urut<select className={inputControl} value={filter.order} onChange={e=>setOption("order",e.target.value)}><option value="desc">Menurun</option><option value="asc">Menaik</option></select></label>
-  </div>{items.length ? items.map(row => <div className={userRow} key={row.id}><div><strong>{row.title}</strong><p>{row.space} · {row.deleted_at ? "tempat sampah" : row.workflow_status} · revisi {row.latest_revision}</p></div><div>{!row.deleted_at&&<button className={textButton} onClick={()=>{setHistory(row);setSelected(row.latest_revision);setBefore(undefined);}}>Revisi dan pratinjau</button>}{row.deleted_at ? <button className={textButton} disabled={pending} onClick={() => void trash(row, "restore")}>Pulihkan ke arsip</button> : <>{["draft", "published"].includes(row.workflow_status) && <button className={outlineButton} disabled={pending} onClick={() => start(row)}>Ubah</button>}{row.workflow_status === "draft" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "submit")}>Ajukan</button>}{row.workflow_status === "in_review" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "approve")}>Setujui</button>}{row.workflow_status === "approved" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "publish")}>Terbitkan</button>}{row.workflow_status !== "archived" ? <button className={textButton} disabled={pending} onClick={() => void transition(row, "archive")}>Arsipkan</button> : <><button className={textButton} disabled={pending} onClick={() => void transition(row, "reopen")}>Buka lagi</button><button className={textButton} disabled={pending} onClick={() => void trash(row, "trash")}>Hapus</button></>}</>}</div></div>) : <p className="text-madevi-muted">{loading ? "Memuat konten…" : "Belum ada konten."}</p>}<div className="mt-madevi-12 flex items-center gap-madevi-12" aria-label="Halaman konten"><button className={textButton} type="button" disabled={page === 1 || loading || pending} onClick={() => setPage(value => value - 1)}>Sebelumnya</button><span aria-live="polite">Halaman {page}</span><button className={textButton} type="button" disabled={page * 25 >= total || loading || pending} onClick={() => setPage(value => value + 1)}>Berikutnya</button></div></section>
+  </div>{items.length ? items.map(row => <div className={userRow} key={row.id}><div><strong>{row.title}</strong><p>{row.space} · {row.deleted_at ? "tempat sampah" : row.workflow_status} · revisi {row.latest_revision}</p></div><div>{!row.deleted_at&&<button className={textButton} onClick={()=>{setHistory(row);setSelected(row.latest_revision);setBefore(undefined);}}>Revisi dan pratinjau</button>}{row.deleted_at ? <button className={textButton} disabled={pending} onClick={() => void trash(row, "restore")}>Pulihkan ke arsip</button> : <>{["draft", "published"].includes(row.workflow_status) && <button className={outlineButton} disabled={pending} onClick={() => start(row)}>Ubah</button>}{row.workflow_status === "draft" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "submit")}>Ajukan</button>}{row.workflow_status === "in_review" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "approve")}>Setujui</button>}{row.workflow_status === "approved" && needsK3(row) && <button className={textButton} disabled={pending} onClick={() => void transition(row, "approve")}>Konfirmasi K3</button>}{row.workflow_status === "approved" && <button className={textButton} disabled={pending} onClick={() => void transition(row, "publish")}>Terbitkan</button>}{row.workflow_status !== "archived" ? <button className={textButton} disabled={pending} onClick={() => void transition(row, "archive")}>Arsipkan</button> : <><button className={textButton} disabled={pending} onClick={() => void transition(row, "reopen")}>Buka lagi</button><button className={textButton} disabled={pending} onClick={() => void trash(row, "trash")}>Hapus</button></>}</>}</div></div>) : <p className="text-madevi-muted">{loading ? "Memuat konten…" : "Belum ada konten."}</p>}<div className="mt-madevi-12 flex items-center gap-madevi-12" aria-label="Halaman konten"><button className={textButton} type="button" disabled={page === 1 || loading || pending} onClick={() => setPage(value => value - 1)}>Sebelumnya</button><span aria-live="polite">Halaman {page}</span><button className={textButton} type="button" disabled={page * 25 >= total || loading || pending} onClick={() => setPage(value => value + 1)}>Berikutnya</button></div></section>
   {history&&<section className={adminPanel}><h2>Revisi dan pratinjau {history.title}</h2>
     <button className={textButton} onClick={()=>setHistory(null)}>Tutup riwayat</button>
     {revisions.error?<p role="alert">{revisions.error}</p>:revisions.data?<><ul>{revisions.data.items.map(r=><li key={r.revision}><button aria-pressed={selected===r.revision} className={textButton} onClick={()=>setSelected(r.revision)}>Revisi {r.revision} · {r.title} · {localDate(r.created_at)}</button></li>)}</ul>
@@ -331,7 +408,7 @@ export function AdminContent({room}: {room?:string}) {
         ?shopCategories[preview.data.revision.metadata.category]:undefined} preview/>
     : <p>Format produk belum dapat dipratinjau.</p> : previewSchool ? previewSchool.success ? <>
       <ChapterText chapter={publicChapter(previewSchool.data)}/>
-      <h4>Soal dan pembahasan</h4>
+      <h4>Soal latihan dan pembahasan</h4>
       <ol>{previewSchool.data.questions.map(({prompt,options,answer,explanation},index)=><li key={index}>{prompt} {options[answer]}. {explanation}</li>)}</ol>
     </> : <p>Format bab belum dapat dipratinjau.</p> : previewTutorial ? previewTutorial.success ? <TutorialReading value={previewTutorial.data}/> : <p>Format tutorial belum dapat dipratinjau.</p> : previewArticle ? previewArticle.success ? <>
       {previewMetadata?.success && <p>{previewMetadata.data.description}</p>}

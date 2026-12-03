@@ -1,0 +1,43 @@
+{
+  "space": "tutorial",
+  "type": "structured_tutorial",
+  "slug": "pulihkan-versi-dokumen-latihan-writer",
+  "title": "Tinjau dan Pulihkan Versi Dokumen Latihan di LibreOffice Writer",
+  "metadata": {
+    "category": "keterampilan-digital",
+    "difficulty": "easy",
+    "description": "Simpan versi internal dokumen ODT, tinjau versi lama, lalu pulihkan satu paragraf ke dokumen latihan baru.",
+    "tags": ["libreoffice", "dokumen-latihan", "versi"],
+    "sources": [
+      {
+        "title": "LibreOffice Help — Versions",
+        "url": "https://help.libreoffice.org/latest/en-US/text/shared/01/01190000.html"
+      },
+      {
+        "title": "LibreOffice Help — New",
+        "url": "https://help.libreoffice.org/latest/en-US/text/shared/01/01010000.html?DbPAR=WRITER"
+      },
+      {
+        "title": "LibreOffice Help — Save As",
+        "url": "https://help.libreoffice.org/latest/en-US/text/shared/01/01070000.html"
+      }
+    ]
+  },
+  "body": {
+    "format": "tutorial.v1",
+    "symptoms": "Paragraf latihan sudah berubah, tetapi kamu ingin membaca salinan lama dan mengembalikan teksnya ke dokumen terpisah. Latihan ini membuat versi lama secara sengaja, lalu mengambil kembali satu paragraf itu melalui menu Versions di LibreOffice Writer desktop.",
+    "tools": [
+      {"id":"f95dd99a-aaeb-46cf-936f-6ae1bc502d8b","text":"Komputer dengan LibreOffice Writer desktop"},
+      {"id":"ff028ffd-ec2a-4856-a001-4cf27ba58af1","text":"Folder baru Latihan-Versi yang dapat ditulis dan bebas dokumen pribadi"}
+    ],
+    "steps": [
+      {"id":"0fcbd44e-9300-4660-879a-31e2bb57afc3","text":"Buka Writer dan buat dokumen teks baru. Ketik satu paragraf: Rencana awal: baca satu halaman. Simpan sebagai Versi-Latihan.odt di folder Latihan-Versi. Nama menu di bawah mengikuti antarmuka berbahasa Inggris.","minutes":2,"warning":"Kerjakan dengan dokumen latihan yang baru dibuat."},
+      {"id":"6352d63e-41fd-4e98-bd6c-76daa982c1be","text":"Buka File → Versions. Pilih Save New Version, ketik komentar Awal latihan, lalu konfirmasi. Komentar tersebut akan membantu menemukan salinan awal.","minutes":2,"warning":""},
+      {"id":"507e07c3-073c-4df8-9e9d-53119e6d0347","text":"Di dokumen asli, ganti paragraf dengan Rencana baru: baca dua halaman. Gunakan File → Save untuk menyimpan perubahan di Versi-Latihan.odt.","minutes":1,"warning":"Periksa judul jendela agar perubahan masuk ke berkas latihan yang benar."},
+      {"id":"b59169f8-d235-44f3-ac83-292f8836a5f6","text":"Kembali ke File → Versions, pilih entri Awal latihan dan tekan Open. Writer membuka versi lama dalam jendela baca-saja. Sorot paragraf Rencana awal: baca satu halaman. lalu gunakan Edit → Copy.","minutes":2,"warning":""},
+      {"id":"5db219c2-0078-4eac-9d79-a507ee624b1a","text":"Buat dokumen Writer kosong baru. Tempel paragraf dengan Edit → Paste. Simpan sebagai Versi-Pulih.odt dalam folder Latihan-Versi. Biarkan Versi-Latihan.odt tersimpan dengan teks terbarunya.","minutes":2,"warning":"Jika muncul permintaan mengganti berkas yang sudah ada, batalkan dan periksa nama serta folder tujuan."}
+    ],
+    "solutions": "Jika daftar versi kosong, periksa bahwa kamu membuka Versi-Latihan.odt dan telah mengonfirmasi Save New Version sebelum mengubah paragraf. Ulangi dengan dokumen latihan baru apabila salinan awal belum pernah disimpan. Untuk latihan ini, buat berkas pemulihan dengan menyalin paragraf dari jendela baca-saja. File → Save As dapat menyimpan isi dengan nama lain, tetapi salinan hasil Save As tidak membawa riwayat versi internal.",
+    "verification": "Tutup kedua berkas dan buka lagi dari folder Latihan-Versi. Versi-Pulih.odt berisi Rencana awal: baca satu halaman. Versi-Latihan.odt berisi Rencana baru: baca dua halaman. Di Versi-Latihan.odt, buka File → Versions dan pastikan entri Awal latihan masih dapat dibuka. Cek ketiga hasil tersebut sebelum menandai latihan selesai."
+  }
+}

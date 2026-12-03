@@ -1,0 +1,1 @@
+ALTER TABLE madevi_moderation_events DROP COLUMN k3_approved_revision;

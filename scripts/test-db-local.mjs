@@ -18,9 +18,11 @@ import { databaseUrl } from "../src/lib/env.ts";
 import { operationsFixture, verifyOperations } from "./qa-operations.mjs";
 import { verifyAdminFoundation } from "./qa-admin-foundation.mjs";
 import { smokeBuiltApplication, verifyRateIsolation, verifySessionAndProviderPolicy, verifyUnavailableDatabase } from "./qa-activation.mjs";
-import { verifyEditorialPilots,verifyLinePilot,verifyRoomPilotPages } from "./qa-room-pilots.mjs";
+import { verifyEditorialPilots,verifyEditorialDrafts,verifyLinePilot,verifyRoomPilotPages } from "./qa-room-pilots.mjs";
 import { verifyServices,verifyServicesUI } from "./qa-services.mjs";
 import { verifyShopUI } from "./qa-shop.mjs";
+import { verifyEditorialAudit, verifyEditorialLimitsUI } from "./qa-editorial-audit.mjs";
+import { sessionCookies } from "./qa-browser.mjs";
 const external = process.env.MADEVI_TEST_DATABASE_URL && databaseUrl({DATABASE_URL:process.env.MADEVI_TEST_DATABASE_URL, MADEVI_ENV:"dev"});
 if(external){const u=new URL(external);if(!["127.0.0.1","localhost","::1"].includes(u.hostname)||!/^\/madevi_ci_[a-z0-9_]+$/.test(u.pathname))throw Error("Pengujian PostgreSQL hanya untuk database lokal terisolasi dengan nama madevi_ci_*");}
 const instance=external?null:new PGlite();if(instance)await instance.waitReady;
@@ -86,6 +88,23 @@ try {
       const history=await client.query("SELECT sender FROM madevi_support_posts WHERE thread_id=$1 ORDER BY event_order",[thread]);
       assert.deepEqual(history.rows,[{sender:"user"},{sender:"auto"},{sender:"admin"}]);
       console.log("Lulus: migrasi mengurutkan pertanyaan lama sebelum balasan otomatis bertimestamp sama dan melanjutkan urutan.");
+
+      const safetyMigration=direction=>readFile(new URL(`./migrations/012_tutorial_safety_review.${direction}.sql`,import.meta.url),"utf8");
+      const oldContent=randomUUID();
+      await client.query(await safetyMigration("down"));
+      await client.query(`INSERT INTO madevi_content(id,space,content_type,slug,workflow_status,author_id,latest_revision,published_revision)
+        SELECT $1,'tutorial','article','uji-sebelum-k3','published',id,1,1 FROM "user" WHERE username='madevi-admin'`,[oldContent]);
+      await client.query(`INSERT INTO madevi_content_revisions(content_id,revision,title,body,metadata,created_by)
+        SELECT id,1,'Tutorial lama sintetis','{"blocks":["Kartu latihan."]}','{"category":"kesehatan-p3k"}',author_id
+        FROM madevi_content WHERE id=$1`,[oldContent]);
+      await client.query(`INSERT INTO madevi_moderation_events(content_id,actor_id,from_status,to_status)
+        SELECT id,author_id,'in_review','approved' FROM madevi_content WHERE id=$1`,[oldContent]);
+      await client.query(await safetyMigration("up"));
+      const previous=await client.query(`SELECT c.published_revision,r.body,e.k3_approved_revision FROM madevi_content c
+        JOIN madevi_content_revisions r ON r.content_id=c.id AND r.revision=c.published_revision
+        JOIN madevi_moderation_events e ON e.content_id=c.id WHERE c.id=$1`,[oldContent]);
+      assert.deepEqual(previous.rows,[{published_revision:1,body:{blocks:["Kartu latihan."]},k3_approved_revision:null}]);
+      console.log("Lulus: migrasi K3 mempertahankan konten terbit lama dan riwayat tanpa memberi persetujuan baru.");
     } finally {await client.query("ROLLBACK").catch(()=>{});client.release();}
   }
 
@@ -369,6 +388,8 @@ try {
   let pilots;
   if(external) {
     const pilotUserCookie=await login("Madevi-User");
+    await verifyEditorialAudit({origin,adminCookie,db});
+    await verifyEditorialDrafts({origin,adminCookie});
     pilots=await verifyEditorialPilots({origin,adminCookie,learnerCookie,userCookie:pilotUserCookie});
     await verifyLinePilot({origin,adminCookie,learnerCookie,userCookie:pilotUserCookie,db,image});
     await verifyServices({origin,adminCookie,customerCookie:learnerCookie,otherCookie:pilotUserCookie,image,db});
@@ -388,6 +409,11 @@ try {
       const { verifyRegistrationPhoto, verifyAdminWorkflowUI } = await import("./qa-browser.mjs");
       if(external) {
         await verifyAdminWorkflowUI({browser,origin,adminCookie,userCookie:learnerCookie});
+        const auditContext=await browser.newContext({viewport:{width:390,height:844}});
+        try {
+          await auditContext.addCookies(sessionCookies(adminCookie,origin));
+          await verifyEditorialLimitsUI({admin:await auditContext.newPage(),origin});
+        } finally {await auditContext.close();}
         const {verifyExploreArticle}=await import("./qa-explore.mjs");
         await verifyExploreArticle({browser,origin,adminCookie,image});
         const lineLogin=await callAuth("sign-in/username",{username:"learner-test",password:newPassword});
@@ -443,6 +469,42 @@ try {
   await db.exec('DELETE FROM madevi_rate_limits');
   assert.equal((await fetch(`${origin}/api/auth/sign-out`,{method:"POST",headers:{cookie:mfaCookie,origin,"content-type":"application/json"},body:"{}"})).status,200);
   async function mfaChallenge(){const login=await fetch(`${origin}/api/auth/sign-in/username`,{method:"POST",headers:{origin,"content-type":"application/json"},body:JSON.stringify({username:"madevi-admin",password:env.DEMO_PASSWORD})});assert.equal(login.status,200);const data=await login.json();assert.equal(data.twoFactorRedirect,true,"admin must complete MFA at login");return login.headers.getSetCookie().filter(x=>!x.includes("Max-Age=0")).map(x=>x.split(";")[0]).join("; ")}
+  if(external) {
+    const countPrivilege=async()=>(await realPool.query(`SELECT count(*)::int AS total FROM "session" s JOIN "user" u ON u.id=s."userId"
+      WHERE u.username='madevi-admin' AND s."madeviMfa"`)).rows[0].total;
+    const signOut=cookie=>callAuth("sign-out",{},cookie);
+    const canUseAdmin=async cookie=>(await fetch(`${origin}/api/admin/users`,{headers:{cookie}})).status;
+    const verify=(cookie,code)=>callAuth("two-factor/verify-totp",{code,trustDevice:false},cookie);
+    const challenges=await Promise.all([mfaChallenge(),mfaChallenge()]);
+    const countBefore=await countPrivilege();
+    const code=await nextTestTotp();
+    const pair=await Promise.all(challenges.map(cookie=>verify(cookie,code)));
+    assert.equal(pair.filter(response=>response.status===200).length,1);
+    assert.equal(await countPrivilege(),countBefore+1,"one ordinary verification issues one privileged session");
+    for(const [index,response] of pair.entries()) {
+      if(response.ok){assert.equal(await canUseAdmin(cookieParts(response)),200);assert.equal((await signOut(cookieParts(response))).status,200);}
+      else {assert.ok(response.status>=400&&response.status<500);assert.equal(await canUseAdmin(cookieParts(response)),403);assert.equal(await canUseAdmin(challenges[index]),403);}
+    }
+
+    const unavailableChallenge=await mfaChallenge();
+    const freshChallenge=await mfaChallenge();
+    const freshCode=await nextTestTotp();
+    const sessionsBeforeFault=await countPrivilege();
+    await db.exec("ALTER TABLE madevi_totp_consumptions RENAME TO madevi_totp_qa_unavailable");
+    try {
+      const unavailable=await verify(unavailableChallenge,freshCode);
+      assert.ok(unavailable.status>=500,"storage outage returns a server error");
+      assert.equal(await canUseAdmin(cookieParts(unavailable)),403);
+      assert.equal(await canUseAdmin(unavailableChallenge),403);
+      assert.equal(await countPrivilege(),sessionsBeforeFault);
+    } finally {await db.exec("ALTER TABLE madevi_totp_qa_unavailable RENAME TO madevi_totp_consumptions");}
+    const fresh=await verify(freshChallenge,freshCode);
+    assert.equal(fresh.status,200,"fresh authenticator code works after storage recovers");
+    assert.equal(await canUseAdmin(cookieParts(fresh)),200);
+    assert.equal((await signOut(cookieParts(fresh))).status,200);
+    await db.exec("DELETE FROM madevi_rate_limits");
+    console.log("MFA autentikasi lulus: satu sesi berprivilege per kode, penolakan duplikat, dan kegagalan store tanpa sesi baru.");
+  }
   const challengeCookie=await mfaChallenge();assert.ok(challengeCookie,"temporary MFA challenge cookie");
   const useBackup=cookie=>fetch(`${origin}/api/auth/two-factor/verify-backup-code`,{method:"POST",headers:{cookie,origin,"content-type":"application/json"},body:JSON.stringify({code:enrollment.backupCodes[0],trustDevice:false})});
   const recovery=await useBackup(challengeCookie);assert.equal(recovery.status,200,"backup code restores access");

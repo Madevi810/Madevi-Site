@@ -3,13 +3,14 @@ import { shopAvailability, shopCategories, type ShopProduct } from "@/lib/shop";
 import { ShopImage } from "./shop-product";
 import { fieldLabel, inputControl, textAreaControl } from "./styles";
 
-export function ShopProductEditor({ product, onChange, category, onCategory, mediaId, onMediaId, pending }: {
+export function ShopProductEditor({ product, onChange, category, onCategory, mediaId, onMediaId, onPhoto, pending }: {
   product: ShopProduct;
   onChange: (product: ShopProduct) => void;
   category: string;
   onCategory: (category: string) => void;
   mediaId: string;
   onMediaId: (id: string) => void;
+  onPhoto: (file: File | null) => void;
   pending: boolean;
 }) {
   const set = <K extends keyof ShopProduct,>(key: K, value: ShopProduct[K]) => onChange({ ...product, [key]:value });
@@ -56,7 +57,9 @@ export function ShopProductEditor({ product, onChange, category, onCategory, med
         className="h-24 w-32 rounded-lg border border-madevi-line bg-madevi-soft object-contain"/>}
       <label className={fieldLabel}>Unggah foto produk
         <input className="w-full" type="file" name="shop-image" accept="image/jpeg,image/png,image/webp"
-          aria-describedby="shop-image-help" onChange={()=>set("imagePermitted",false)}/>
+          aria-describedby="shop-image-help" onChange={event=>{
+            onPhoto(event.target.files?.[0]??null);set("imagePermitted",false);
+          }}/>
       </label>
       <p id="shop-image-help" className="text-sm text-madevi-muted">JPEG, PNG, atau WebP hingga 2 MB. Foto baru diunggah saat draf disimpan.</p>
       <label className={fieldLabel}>ID foto dari pustaka (opsional)

@@ -7,7 +7,8 @@ import type { z } from "zod";
 import { contentInput, revisionInput, transitionInput, queryInput } from "./api";
 import { editorialMetadata, hasThreeHttpsSources, publishedMetadata } from "./content-metadata";
 import { exploreArticleBody, exploreArticleType, explorePublicationIssue, isExploreCategory } from "./explore-article";
-import { tutorialBody, tutorialCategories, tutorialPublicationIssue, tutorialType } from "./tutorial";
+import { tutorialBody, tutorialCategories, tutorialNeedsSafetyReview, tutorialPublicationIssue, tutorialType } from "./tutorial";
+import { editorialSizeIssue,measureEditorial } from "./editorial-size";
 import { chapterBody,chapterIssue,publicChapter,schoolType } from "./school";
 import { isShopCategory,shopProductBody,shopProductType,shopPublicationIssue } from "./shop";
 import { contentSearch } from "./search";
@@ -20,6 +21,11 @@ async function tx<T>(fn:(client:PoolClient)=>Promise<T>):Promise<T>{const client
 async function lock(client:PoolClient,id:string):Promise<Item>{const r=await client.query("SELECT id,author_id,workflow_status,latest_revision,space,content_type FROM madevi_content WHERE id=$1 AND deleted_at IS NULL FOR UPDATE",[id]);if(!r.rowCount)throw new ContentError(404,"Konten tidak ditemukan");return r.rows[0]}
 function checkRevision(item:Item, revision:number){if(item.latest_revision!==revision)throw new ContentError(409,"Data berubah; muat ulang sebelum menyimpan")}
 async function audit(client:PoolClient,actor:Actor,action:string,id:string){await client.query("INSERT INTO madevi_audit (actor_id,action,target_id) VALUES ($1,$2,$3)",[actor.id,action,id])}
+
+function validateEditorialSize(input: unknown) {
+  const issue=editorialSizeIssue(measureEditorial(input));
+  if (issue) throw new ContentError(400,issue);
+}
 
 function validateEditorialDraft(space:string,type:string,body:unknown,metadata:z.infer<typeof editorialMetadata>) {
   const {category,mediaIds}=metadata;
@@ -80,6 +86,12 @@ async function validateEditorialPublication(client:PoolClient,item:Item) {
     const issue=tutorialPublicationIssue(body.data,metadata.data.category,typeof metadata.data.difficulty==="string"?metadata.data.difficulty:undefined);
     if (issue) throw new ContentError(422,issue);
     if (!hasThreeHttpsSources(metadata.data.sources)) throw new ContentError(422,"Cantumkan tiga rujukan HTTPS yang berbeda.");
+    return tutorialNeedsSafetyReview(body.data,metadata.data.category);
+  }
+  if (item.space==="tutorial") {
+    if (metadata.success && tutorialNeedsSafetyReview({},metadata.data.category?.toLowerCase())) {
+      throw new ContentError(422,"Gunakan format Tutorial terstruktur untuk materi yang memerlukan tinjauan K3.");
+    }
     return;
   }
   const body=exploreArticleBody.safeParse(revision?.body);
@@ -119,6 +131,7 @@ async function queryContent(query:Query, actor?:Actor, shopCards=false){
 }
 export async function createContent(actor:Actor,input:z.infer<typeof contentInput>){
   if(!can(actor.role,"content.create"))throw new ContentError(403,"Tidak diizinkan");
+  validateEditorialSize(input);
   validateEditorialDraft(input.space,input.type,input.body,input.metadata);
   return tx(async client=>{const existing=await client.query("SELECT 1 FROM madevi_content WHERE space=$1 AND slug=$2",[input.space,input.slug]);if(existing.rowCount)throw new ContentError(409,"Slug sudah digunakan");const id=randomUUID();const inserted=await client.query("INSERT INTO madevi_content (id,space,content_type,slug,author_id,latest_revision) VALUES ($1,$2,$3,$4,$5,1) ON CONFLICT (space,slug) DO NOTHING RETURNING id",[id,input.space,input.type,input.slug,actor.id]);if(!inserted.rowCount)throw new ContentError(409,"Slug sudah digunakan");await client.query("INSERT INTO madevi_content_revisions (content_id,revision,title,body,metadata,created_by) VALUES ($1,1,$2,$3,$4,$5)",[id,input.title,JSON.stringify(input.body),JSON.stringify(input.metadata),actor.id]);await attach(client,id,1,input.metadata.mediaIds,input.type===shopProductType);await audit(client,actor,"content.create",id);return {id,revision:1,status:"draft"}});
 }
@@ -129,6 +142,7 @@ export async function getContent(actor:Actor,id:string,revision?:number){
   const rev=revision??row.latest_revision;const data=await pool.query("SELECT revision,title,body,metadata,created_at FROM madevi_content_revisions WHERE content_id=$1 AND revision=$2",[id,rev]);if(!data.rowCount)throw new ContentError(404,"Revisi tidak ditemukan");return {...row,revision:data.rows[0]};
 }
 export async function reviseContent(actor:Actor,id:string,input:z.infer<typeof revisionInput>) {
+  validateEditorialSize(input);
   return tx(async client=>{
     const item=await lock(client,id);
     if(!canEdit(actor.role,actor.id,item.author_id))throw new ContentError(403,"Tidak diizinkan");
@@ -146,14 +160,29 @@ export async function reviseContent(actor:Actor,id:string,input:z.infer<typeof r
 export async function transitionContent(actor:Actor,id:string,input:z.infer<typeof transitionInput>){return tx(async client=>{const item=await lock(client,id);checkRevision(item,input.expectedRevision);const old=item.workflow_status;let next:string;
   if(input.action==="submit"&&old==="draft"&&(can(actor.role,"content.submitAny")||(actor.id===item.author_id&&can(actor.role,"content.submitOwn"))))next="in_review";
   else if(input.action==="approve"&&old==="in_review"&&can(actor.role,"content.review"))next="approved";
+  else if(input.action==="approve"&&old==="approved"&&item.content_type===tutorialType&&actor.role==="admin"&&input.safetyReviewed)next="approved";
   else if(input.action==="publish"&&old==="approved"&&can(actor.role,"content.publish"))next="published";
   else if(input.action==="archive"&&old!=="archived"&&can(actor.role,"content.moderate"))next="archived";
   else if(input.action==="reopen"&&old==="archived"&&can(actor.role,"content.moderate"))next="draft";
   else throw new ContentError(403,"Transisi tidak diizinkan untuk status atau peran ini");
   if (item.space==="line" && next==="published") throw new ContentError(403,"Madevi Line masih tertutup.");
-  if ([exploreArticleType,tutorialType,schoolType,shopProductType].includes(item.content_type) && (next==="in_review" || next==="published")) await validateEditorialPublication(client,item);
+  const requiresValidation=(item.space==="tutorial" || [exploreArticleType,schoolType,shopProductType].includes(item.content_type)) &&
+    (next==="in_review" || next==="published" || next==="approved" && item.space==="tutorial");
+  const needsSafety=requiresValidation && await validateEditorialPublication(client,item);
+  let reviewedRevision:number|null=null;
+  if(next==="approved"&&needsSafety) {
+    if(actor.role!=="admin")throw new ContentError(403,"Tinjauan K3 harus dikonfirmasi pemilik.");
+    if(!input.safetyReviewed)throw new ContentError(422,"Konfirmasi tinjauan K3 untuk revisi ini.");
+    reviewedRevision=item.latest_revision;
+  } else if (next==="approved"&&old==="approved") {
+    throw new ContentError(403,"Konfirmasi ulang hanya tersedia untuk tinjauan K3.");
+  }
+  if(next==="published"&&needsSafety) {
+    const approval=await client.query("SELECT 1 FROM madevi_moderation_events WHERE content_id=$1 AND k3_approved_revision=$2 LIMIT 1",[id,item.latest_revision]);
+    if(!approval.rowCount)throw new ContentError(422,"Pemilik perlu mengonfirmasi tinjauan K3 untuk revisi ini sebelum diterbitkan.");
+  }
   await client.query(`UPDATE madevi_content SET workflow_status=$2, published_revision=CASE WHEN $2='published' THEN latest_revision WHEN $2='archived' OR $2='draft' AND $3='archived' THEN NULL ELSE published_revision END, updated_at=now() WHERE id=$1`,[id,next,old]);
-  await client.query("INSERT INTO madevi_moderation_events (content_id,actor_id,from_status,to_status,note) VALUES ($1,$2,$3,$4,$5)",[id,actor.id,old,next,input.note||null]);await audit(client,actor,`content.${input.action}`,id);return {id,revision:item.latest_revision,status:next};});}
+  await client.query("INSERT INTO madevi_moderation_events (content_id,actor_id,from_status,to_status,note,k3_approved_revision) VALUES ($1,$2,$3,$4,$5,$6)",[id,actor.id,old,next,input.note||null,reviewedRevision]);await audit(client,actor,`content.${input.action}`,id);return {id,revision:item.latest_revision,status:next};});}
 
 
 async function attach(client:PoolClient,id:string, revision:number, ids?:string[], imageOnly=false) {
@@ -194,8 +223,11 @@ export async function copyRevision(actor:Actor,id:string,data:{revision:number; 
   const source = await getContent(actor,id,data.revision);
   const {title,body,metadata} = source.revision;
   if (data.slug) {
-    const input = contentInput.parse({space:source.space,type:source.type,slug:data.slug,title,body,metadata});
-    return createContent(actor,input);
+    const input = contentInput.safeParse({space:source.space,type:source.type,slug:data.slug,title,body,metadata});
+    if (!input.success) throw new ContentError(400,"Data salinan revisi tidak valid.");
+    return createContent(actor,input.data);
   }
-  return reviseContent(actor,id,revisionInput.parse({title,body,metadata,expectedRevision:data.expectedRevision}));
+  const input=revisionInput.safeParse({title,body,metadata,expectedRevision:data.expectedRevision});
+  if (!input.success) throw new ContentError(400,"Data pemulihan revisi tidak valid.");
+  return reviseContent(actor,id,input.data);
 }

@@ -14,7 +14,9 @@ MADEVI_TEST_DATABASE_URL='postgresql://ROLE:PASSWORD@127.0.0.1:5432/madevi_ci_sc
 
 Tambahkan `-- --explore-only` untuk memperbarui tiga cuplikan Explore. Gunakan database screenshot kosong untuk tiap pengambilan.
 
-Tambahkan `-- --shop-only` untuk memeriksa alur F7 dan memperbarui cuplikan katalog kosong serta editor produk. Skrip menguji satu produk sintetis pada database screenshot dan menariknya dari katalog sebelum selesai.
+Tambahkan `-- --shop-only` untuk memeriksa alur F7 dan memperbarui cuplikan katalog kosong, editor produk dan pemulihan foto. Skrip menguji satu produk sintetis pada database screenshot dan menariknya dari katalog sebelum selesai.
+
+Tambahkan `-- --editorial-audit-only` untuk memperbarui cuplikan tinjauan K3 dan batas editor Tutorial, hasil latihan School di ponsel, serta editor dan pemulihan foto Shop di desktop. Gunakan `-- --school-practice-only` untuk memperbarui cuplikan School saja.
 
 Lima cuplikan pilot F2–F5 diambil saat alur ruang berjalan di Chromium. Jalankan suite PostgreSQL dengan `MADEVI_VISUAL_CHECK=1` dan `MADEVI_TEST_ROOM_SHOTS=1` pada database uji kosong. [Prasyarat dan perintah pilot](pilot-ruang.md#verifikasi-lokal)
 
@@ -37,13 +39,16 @@ Skrip menjalankan aplikasi asli dari checkout pada port loopback dinamis. Ia mem
 | `explore-editor.png` | Draf artikel terstruktur dalam panel pemilik. |
 | `tutorial-ceklis.png` | Daftar alat, ceklis langkah, dan peringatan K3 pada ponsel. |
 | `konverter-panjang.png` | Konversi 2,5 kaki ke 762 mm dengan formula dan presisi. |
-| `school-hasil-kuis.png` | Nilai dan pembahasan lima soal setelah jawaban dikirim. |
+| `tutorial-editor-k3.png` | Penandaan topik berisiko, kondisi berhenti, dan pemeriksaan rujukan. |
+| `tutorial-batas-editor.png` | Sisa ukuran isi, metadata dan permintaan pada panel pemilik. |
+| `school-hasil-kuis.png` | Skor latihan dan pembahasan setelah jawaban dikirim. |
 | `line-tertutup.png` | Halaman Line untuk pengunjung publik. |
 | `line-pilot.png` | Pencarian nama, visibilitas dan permintaan pertemanan akun sintetis. |
 | `services-panel.png` | Antrean dan rincian pesanan sintetis di panel pemilik. |
 | `services-serah-terima.png` | Penawaran yang disetujui, tautan unduh hasil, dan riwayat di ponsel. |
 | `shop-katalog-kosong.png` | Madevi Shop sebelum produk pertama diterbitkan. |
 | `shop-editor.png` | Formulir produk afiliasi yang menunggu materi dari pemilik. |
+| `shop-pemulihan-foto.png` | Foto produk sintetis sudah ada di pustaka dan revisi terbaru tersedia untuk ditinjau. |
 
 Buka semua hasil pada resolusi asli. Periksa bahwa isi sesuai judul, ukuran masuk akal, teks terbaca, gambar dan font tampil, serta tidak ada dialog kesalahan, data nyata, password atau kode pemulihan. Lihat preview [README](../README.md#cuplikan-aplikasi-lokal) dan jalankan `git status --short` untuk melihat gambar yang diperbarui. Jika UI berubah, simpan screenshot yang terdampak dan sesuaikan konteks sumber pada keterangan README saat diperlukan.
 

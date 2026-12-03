@@ -59,6 +59,8 @@ Terapkan hak role terbaru setelah migrasi School dan Line. Pertahankan `MADEVI_L
 
 Terapkan hak role setelah migrasi Services. Pilot pemesanan hanya tersedia dalam uji development loopback. Tetapkan paket jasa dan kebijakan berkas sebelum membuka layanan. [Pilot Services](pilot-services.md)
 
+Terapkan migrasi `012_tutorial_safety_review` sebelum menjalankan aplikasi yang memeriksa persetujuan K3. Role web memakai hak SELECT dan INSERT pada tabel moderasi yang sudah tersedia. Siapkan backup terenkripsi sebelum migrasi. Uji baca publikasi lama dan konfirmasi K3 untuk satu revisi pada staging. Bila ada gangguan, periksa skema dan hak role, lalu ikuti prosedur rollback rilis atau pemulihan arsip. Uji rollback skema hanya pada database development kosong. [Checklist server](../ops/deploy-checklist.md), [backup dan restore](../ops/backup-restore.md)
+
 ## 5. Jalankan staging, uji fitur, dan putuskan promosi
 
 1. Dari root jalankan `docker compose up -d madevi` dengan opsi lingkungan yang tepat. Pasang Caddy dan periksa DNS, HTTPS serta port aplikasi yang hanya mendengarkan lokal. Pastikan `/api/health/live` dan `/api/health/ready` memberi HTTP 200 dari origin.

@@ -6,6 +6,10 @@ Belum ada deployment atau layanan penyedia yang diberikan untuk Madevi. Gunakan 
 
 - [ ] Pilih commit/image, server, PostgreSQL, wilayah, batas biaya, dan penanggung jawab. Pilih SMTP jika pendaftaran email akan digunakan dan Google jika login sosial akan digunakan.
 - [ ] Buat database serta konfigurasi terpisah, siapkan origin HTTPS dan simpan secret secara privat. Demo dimatikan di staging dan produksi.
+- [ ] Tentukan aturan akses staging dan terapkan di gerbang host atau reverse proxy bila staging perlu terlindung. Uji akses pengunjung tanpa izin ke halaman, API dan media serta akses penguji yang diundang. Cocokkan origin publik dengan `BETTER_AUTH_URL` dan callback yang diaktifkan.
+- [ ] Putuskan siapa yang boleh mendaftar. Bila pendaftaran belum dibuka, batasi akses ke staging dan periksa gerbang pendaftaran serta konfigurasi SMTP dan Google. Pertahankan pilot Line dan Services tertutup di target.
+- [ ] Siapkan satu akun pemilik, aktivasi MFA dari origin yang disetujui, dan serah terima kode pemulihan melalui penyimpanan privat. Verifikasi akses operator untuk pemulihan. [Penyerahan pemilik](../docs/penyerahan.md)
+- [ ] Catat keputusan visibilitas GitHub tersendiri. Repo terlihat publik saat audit. Perubahan akses situs dikelola melalui konfigurasi staging dan produksi.
 - [ ] Periksa build, typecheck, unit/integrasi, hak akses akun, browser dan aksesibilitas. Latih migrasi dan backup/restore di database uji.
 - [ ] Periksa DNS, proxy, TLS, izin database, kesesuaian port dan batas upload. Dokumentasikan pengaturan header IP jika trust diaktifkan.
 - [ ] Simpan rencana rollback, konfigurasi terdahulu, lokasi backup terenkripsi dan penerima alarm. Tetapkan kapasitas dan retensi.

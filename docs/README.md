@@ -21,6 +21,8 @@ Baca [model akses dan prosedur pemulihan](keamanan.md) dan [hasil pengujian keam
 
 [Laporan F0 dan F1](laporan-f0-f1.md) memuat bukti image, TOTP, transaksi konten, dan pilot Explore.
 
+[Laporan audit lanjutan](laporan-audit-lanjutan.md) memuat hasil perbaikan, bukti per temuan dan status penyerahan. [Dua draf editorial](draf-editorial.md) memuat sumber, naskah dan langkah input panel.
+
 ## Rujukan lain
 
 - [Panduan panel admin dan alur kerja](admin.md), [operasi dan pemulihan admin](operasi-admin.md) serta [backup dan pemulihan](../ops/backup-restore.md).

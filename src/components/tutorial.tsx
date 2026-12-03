@@ -1,13 +1,34 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { difficulties, tutorialCategories, type Tutorial } from "@/lib/tutorial";
+import { difficulties, tutorialCategories, tutorialNeedsSafetyReview, type Tutorial } from "@/lib/tutorial";
 import { fieldLabel, inputControl, textAreaControl, textButton } from "./styles";
 
 const textFields = [["symptoms","Gejala"],["solutions","Solusi"],["verification","Verifikasi"]] as const;
 
-export function TutorialEditor({value,onChange}:{value:Tutorial;onChange:(value:Tutorial)=>void}) {
+export function TutorialEditor({value,category,onChange}:{value:Tutorial;category:string;onChange:(value:Tutorial)=>void}) {
+  const safety=value.safety??{risk:"routine",stopWhen:"",sourcesChecked:false};
+  const needsSafety=tutorialNeedsSafetyReview(value,category);
   return <>
+    <fieldset className="min-w-0 space-y-2 rounded-lg border border-madevi-line p-3">
+      <legend>Tinjauan K3</legend>
+      {category==="kesehatan-p3k" ? <p>Kategori Kesehatan &amp; P3K memerlukan tinjauan pemilik.</p> :
+        <label className="flex items-start gap-2"><input type="checkbox" className="size-6" checked={safety.risk==="elevated"}
+          onChange={event=>onChange({...value,safety:{...safety,risk:event.target.checked?"elevated":"routine",sourcesChecked:false}})}/>
+          Topik perlu tinjauan keselamatan
+        </label>}
+      {needsSafety&&<>
+        <label className={fieldLabel}>Kapan pembaca harus berhenti
+          <textarea className={textAreaControl} maxLength={2000} value={safety.stopWhen}
+            onChange={event=>onChange({...value,safety:{...safety,stopWhen:event.target.value}})}/>
+        </label>
+        <p>Isi peringatan sebelum langkah terkait. Pemilik mengonfirmasi tinjauan saat menyetujui revisi.</p>
+        <label className="flex items-start gap-2"><input type="checkbox" className="size-6" checked={safety.sourcesChecked}
+          onChange={event=>onChange({...value,safety:{...safety,sourcesChecked:event.target.checked}})}/>
+          Rujukan keselamatan sudah diperiksa
+        </label>
+      </>}
+    </fieldset>
     {textFields.map(([key,label])=><div key={key} className={fieldLabel}>
       <label htmlFor={`tutorial-${key}`}>{label}</label>
       <textarea id={`tutorial-${key}`} className={textAreaControl} value={value[key]} maxLength={2000}
@@ -63,7 +84,9 @@ export function TutorialReading({value,storageKey,category,difficulty}:{value:Tu
     {(category||difficulty) && <p className="text-madevi-muted">{[category&&tutorialCategories[category as keyof typeof tutorialCategories],difficulty&&difficulties[difficulty],`${value.steps.reduce((sum,step)=>sum+(step.minutes??0),0)} menit`].filter(Boolean).join(" · ")}</p>}
     <section><h2>Gejala</h2><p className="whitespace-pre-wrap">{value.symptoms}</p></section>
     <section><h2>Alat</h2><ul className="space-y-2">{value.tools.map(item=><li key={item.id}>{itemLabel(item.id,item.text)}</li>)}</ul></section>
-    <section><h2>Langkah rinci</h2><ol className="list-decimal space-y-3 pl-5">{value.steps.map(item=><li key={item.id}>
+    <section><h2>Langkah rinci</h2>
+    {value.safety?.stopWhen&&<p className="rounded-lg bg-madevi-soft p-3 whitespace-pre-wrap"><strong>Berhenti jika</strong> {value.safety.stopWhen}</p>}
+    <ol className="list-decimal space-y-3 pl-5">{value.steps.map(item=><li key={item.id}>
       {item.warning&&<p className="my-1 rounded-lg bg-madevi-soft p-2"><strong>Peringatan K3.</strong> {item.warning}</p>}
       {itemLabel(item.id,item.text)}{item.minutes&&<span className="ml-2 text-sm text-madevi-muted">{item.minutes} menit</span>}
     </li>)}</ol></section>

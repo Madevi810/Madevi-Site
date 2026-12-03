@@ -4,6 +4,13 @@ Nomor rilis Madevi terdiri dari empat bagian. Angka terakhir naik satu tingkat p
 
 ## Belum dirilis
 
+- Gunakan batas bersama untuk isi, metadata dan byte permintaan pada simpan draf editorial. Tampilkan sisa ukuran, fokus pesan validasi, konflik revisi, dan ID korelasi kegagalan simpan.
+- Tambahkan migrasi `012_tutorial_safety_review` untuk persetujuan K3 pada revisi Tutorial yang dinilai pemilik.
+- Jelaskan School sebagai latihan formatif di panel dan halaman peserta. Skor terbaik, percobaan, dan pembahasan memakai data progres yang sudah ada.
+- Pertahankan foto Shop saat draf gagal. Gunakan kembali ID unggahan dan tampilkan revisi terbaru untuk membantu pemilik menangani konflik.
+- Tambahkan regresi MFA melalui antarmuka Better Auth dengan kode terbaru, satu sesi sah per kode, dan kegagalan penyimpanan tanpa sesi baru.
+- Siapkan draf Explore tentang gaya apung dan Tutorial pemulihan versi dokumen latihan di LibreOffice Writer untuk ditinjau pemilik.
+
 - Verifikasi indeks Debian melalui HTTPS tepercaya dan hentikan build jika indeks gagal diambil. Uji dan pindai image runtime yang sama serta keluarkan perintah seed demo dari manifest runtime.
 - Catat konsumsi TOTP secara atomik di PostgreSQL sebelum aktivasi faktor atau penerbitan sesi. Jalankan migrasi `008_totp_consumption` dan terapkan ulang hak role runtime sebelum memperbarui aplikasi.
 - Laporkan kegagalan penyimpanan konten sebagai 503 berkorelasi dan pertahankan rollback draf, revisi, lampiran serta publikasi.

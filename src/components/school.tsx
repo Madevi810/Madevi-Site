@@ -54,7 +54,7 @@ type QuizResult=Progress&{score:number;passed:boolean;feedback:{correct:boolean;
 type QuizProps={chapter:PublicChapter;slug:string;revision:number};
 export function ChapterQuiz(props:QuizProps) {
   const {data:session,isPending}=authClient.useSession();
-  if(isPending)return <p role="status">Memeriksa sesi untuk kuis…</p>;
+  if(isPending)return <p role="status">Memeriksa sesi untuk latihan…</p>;
   return <QuizForm key={session?.user.id??"anonymous"} signedIn={Boolean(session?.user.id)} {...props}/>;
 }
 
@@ -77,7 +77,7 @@ function QuizForm({chapter,slug,revision,signedIn}:QuizProps&{signedIn:boolean})
         const next:Progress=await response.json();
         if(!controller.signal.aborted) {
           if(next.revision===revision)setProgress(next);
-          else setMessage("Kuis sudah berubah. Muat ulang bab ini.");
+          else setMessage("Latihan sudah berubah. Muat ulang bab ini.");
         }
       } catch(error) {
         if(!controller.signal.aborted)setMessage((error as Error).message);
@@ -106,10 +106,10 @@ function QuizForm({chapter,slug,revision,signedIn}:QuizProps&{signedIn:boolean})
     }
   }
   return <section className="space-y-3">
-    <h2 className="font-semibold">Kuis formatif</h2>
-    <p>Bab tuntas setelah menjawab benar minimal empat dari lima soal. Anda dapat mencoba lagi.</p>
-    {progress?.bestScore!=null&&<p>Nilai terbaik {progress.bestScore}/5 · {progress.bestScore>=4?"Tuntas":"Belum tuntas"} · {progress.attempts} percobaan</p>}
-    {anonymous&&<p>Masuk melalui tab Profil di menu untuk menjawab kuis dan menyimpan progres.</p>}
+    <h2 className="font-semibold">Latihan formatif</h2>
+    <p>Target latihan adalah empat jawaban benar dari lima. Anda dapat mencoba lagi dan melihat pembahasan setelah menjawab.</p>
+    {progress?.bestScore!=null&&<p>Skor latihan terbaik {progress.bestScore}/5 · {progress.bestScore>=4?"Target latihan tercapai":"Target latihan belum tercapai"} · {progress.attempts} percobaan</p>}
+    {anonymous&&<p>Masuk melalui tab Profil di menu untuk menjawab latihan dan menyimpan progres.</p>}
     <form className="space-y-3" onSubmit={submit}>
       {chapter.questions.map((question,index)=><fieldset className="space-y-2 rounded-lg border border-madevi-line p-3" key={index} disabled={!progress||pending}>
         <legend>{index+1}. {question.prompt}</legend>
@@ -122,7 +122,7 @@ function QuizForm({chapter,slug,revision,signedIn}:QuizProps&{signedIn:boolean})
     </form>
     {message&&<p role="alert">{message}</p>}
     {result&&<div className="rounded-lg bg-madevi-soft p-4">
-      <h3 className="font-semibold" aria-live="polite">Hasil kuis {result.score}/5</h3>
+      <h3 className="font-semibold" aria-live="polite">Hasil latihan {result.score}/5</h3>
       <ol className="list-decimal space-y-2 pl-6">
         {result.feedback.map(({answer,correct,explanation},index)=><li key={index}>
           <strong>{correct?"Benar.":"Perlu ditinjau."}</strong> Jawaban {chapter.questions[index].options[answer]}. {explanation}

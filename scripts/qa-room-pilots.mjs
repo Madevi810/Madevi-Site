@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import tutorial from "../database/seeds/tutorial-cadangan.json" with {type:"json"};
 import school from "../database/seeds/school-pecahan.json" with {type:"json"};
+import exploreDraft from "../database/seeds/explore-gaya-apung.json" with {type:"json"};
+import writerDraft from "../database/seeds/tutorial-pulihkan-versi-writer.json" with {type:"json"};
 import { sessionCookies } from "./qa-browser.mjs";
 
 function api(origin) {
@@ -82,6 +84,45 @@ export async function verifyEditorialPilots({origin,adminCookie,learnerCookie,us
   await owner.publish(schoolId,4);
   console.log("F4 lulus: daftar dan baca bab, kunci privat, penilaian, isolasi akun dan progres per revisi.");
   return {tutorialId,schoolId};
+}
+
+export async function verifyEditorialDrafts({origin,adminCookie}) {
+  const request=api(origin);
+  const owner=editorial(request,adminCookie);
+  for(const draft of [exploreDraft,writerDraft]) {
+    const {space,slug,body,metadata,title}=draft;
+    const query=new URLSearchParams({space,q:title,category:metadata.category});
+    if(metadata.difficulty) query.set("difficulty",metadata.difficulty);
+    const list=`/api/content?${query}`;
+    const published=`/api/content/${space}/${slug}`;
+    const pagePath=`/baca/${space}/${slug}`;
+    const searchPath=`/cari?${new URLSearchParams({q:title})}`;
+    const roomPath=`/ruang/${space}?${query}`;
+    const html=async path=>{
+      const response=await fetch(origin+path);
+      assert.equal(response.status,200,path);
+      return response.text();
+    };
+    const {id}=await owner.create(draft,body);
+    assert.deepEqual((await request(`/api/admin/content/${id}`,200,{cookie:adminCookie})).revision.body,body);
+    await request(published,404);
+    assert.equal((await request(list,200)).total,0);
+    await owner.publish(id,1);
+    assert.deepEqual((await request(published,200)).body,body);
+    assert.equal((await request(list,200)).items[0].slug,slug);
+    if(metadata.difficulty) {
+      query.set("difficulty","advanced");
+      assert.equal((await request(`/api/content?${query}`,200)).total,0);
+    }
+    for(const path of [searchPath,roomPath]) assert.ok((await html(path)).includes(`href="${pagePath}"`));
+    await owner.revise(id,{...draft,title:`Draf revisi ${title}`},body,1);
+    assert.equal((await request(published,200)).title,title);
+    await owner.transition(id,2,"archive");
+    await request(published,404);
+    assert.equal((await request(list,200)).total,0);
+    assert.ok(!(await html(searchPath)).includes(`href="${pagePath}"`));
+  }
+  console.log("Dua draf editorial lulus: simpan, baca ulang, filter, pencarian judul, revisi publik dan arsip pada PostgreSQL uji.");
 }
 
 export async function verifyLinePilot({origin,adminCookie,learnerCookie,userCookie,db,image}) {
@@ -230,18 +271,18 @@ export async function verifyRoomPilotPages({browser,origin,adminCookie,learnerCo
     await checkPage(page,"Konverter mobile");
 
     await page.goto(`${origin}/baca/school/${school.slug}`);
-    await page.getByText("Masuk melalui tab Profil di menu untuk menjawab kuis dan menyimpan progres.").waitFor();
+    await page.getByText("Masuk melalui tab Profil di menu untuk menjawab latihan dan menyimpan progres.").waitFor();
     assert.equal(await page.getByRole("button",{name:"Kirim jawaban"}).isDisabled(),true);
     assert.ok(!(await page.content()).includes(school.body.questions[0].explanation));
     await signed.goto(`${origin}/baca/school/${school.slug}`);
     for(const [index,{answer}] of school.body.questions.entries())await signed.getByRole("group",{name:new RegExp(`^${index+1}\\.`)}).getByRole("radio").nth(answer).check();
     await signed.getByRole("button",{name:"Kirim jawaban"}).click();
-    await signed.getByRole("heading",{name:"Hasil kuis 5/5"}).waitFor();
+    await signed.getByRole("heading",{name:"Hasil latihan 5/5"}).waitFor();
     await signed.getByText(school.body.questions[0].explanation,{exact:false}).waitFor();
     await checkLayouts(signed,"School");
-    await signed.getByRole("heading",{name:"Hasil kuis 5/5"}).scrollIntoViewIfNeeded();await shot(signed,"school-hasil-kuis");
+    await signed.getByRole("heading",{name:"Hasil latihan 5/5"}).scrollIntoViewIfNeeded();await shot(signed,"school-hasil-kuis");
     await signed.reload();
-    await signed.getByText(/Nilai terbaik 5\/5 · Tuntas/).waitFor();
+    await signed.getByText(/Skor latihan terbaik 5\/5 · Target latihan tercapai/).waitFor();
     await admin.goto(`${origin}/admin?panel=content&room=school`);
     await admin.getByText(school.title,{exact:true}).locator("../..").getByRole("button",{name:"Ubah",exact:true}).click();
     assert.equal(await admin.getByLabel("Versi materi").inputValue(),school.body.edition);

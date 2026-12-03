@@ -1,7 +1,8 @@
+import { readEditorialRequest } from "@/lib/editorial-request";
 import { apiRoute } from "@/lib/api-response";
 import { z } from "zod";
 import { currentAdmin } from "@/lib/access";
-import { bodyJson, failure, sameOrigin, slug } from "@/lib/api";
+import { failure, sameOrigin, slug } from "@/lib/api";
 import { ContentError, copyRevision, listRevisions } from "@/lib/content";
 
 type Params = {params:Promise<{id:string}>};
@@ -22,9 +23,10 @@ async function handlePOST(request:Request,{params}:Params) {
   const admin=await currentAdmin();
   if (!admin || !sameOrigin(request)) return failure("Tidak diizinkan",403);
   const {id}=await params;
-  const data=input.safeParse(await bodyJson(request).catch(()=>null));
-  if (!z.uuid().safeParse(id).success || !data.success) return failure("Data revisi tidak valid",400);
-  try { return Response.json(await copyRevision({id:admin.row.id,role:"admin"},id,data.data)); }
+  if (!z.uuid().safeParse(id).success) return failure("ID tidak valid",400);
+  const data=await readEditorialRequest(request,input,"Data revisi tidak valid");
+  if (data instanceof Response) return data;
+  try { return Response.json(await copyRevision({id:admin.row.id,role:"admin"},id,data)); }
   catch(error) { return error instanceof ContentError ? failure(error.message,error.status) : failure("Draf belum disimpan",503); }
 }
 
